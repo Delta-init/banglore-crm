@@ -4,7 +4,6 @@ package com.callrecorder.databinding;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
@@ -23,7 +22,7 @@ public final class FragmentDialerBinding implements ViewBinding {
   private final LinearLayout rootView;
 
   @NonNull
-  public final ImageButton btnBackspace;
+  public final MaterialButton btnBackspace;
 
   @NonNull
   public final ExtendedFloatingActionButton btnCall;
@@ -70,13 +69,14 @@ public final class FragmentDialerBinding implements ViewBinding {
   @NonNull
   public final TextView tvSubtitle;
 
-  private FragmentDialerBinding(@NonNull LinearLayout rootView, @NonNull ImageButton btnBackspace,
-      @NonNull ExtendedFloatingActionButton btnCall, @NonNull MaterialButton key0,
-      @NonNull MaterialButton key1, @NonNull MaterialButton key2, @NonNull MaterialButton key3,
-      @NonNull MaterialButton key4, @NonNull MaterialButton key5, @NonNull MaterialButton key6,
-      @NonNull MaterialButton key7, @NonNull MaterialButton key8, @NonNull MaterialButton key9,
-      @NonNull MaterialButton keyHash, @NonNull MaterialButton keyStar,
-      @NonNull TextView tvDialNumber, @NonNull TextView tvSubtitle) {
+  private FragmentDialerBinding(@NonNull LinearLayout rootView,
+      @NonNull MaterialButton btnBackspace, @NonNull ExtendedFloatingActionButton btnCall,
+      @NonNull MaterialButton key0, @NonNull MaterialButton key1, @NonNull MaterialButton key2,
+      @NonNull MaterialButton key3, @NonNull MaterialButton key4, @NonNull MaterialButton key5,
+      @NonNull MaterialButton key6, @NonNull MaterialButton key7, @NonNull MaterialButton key8,
+      @NonNull MaterialButton key9, @NonNull MaterialButton keyHash,
+      @NonNull MaterialButton keyStar, @NonNull TextView tvDialNumber,
+      @NonNull TextView tvSubtitle) {
     this.rootView = rootView;
     this.btnBackspace = btnBackspace;
     this.btnCall = btnCall;
@@ -124,7 +124,7 @@ public final class FragmentDialerBinding implements ViewBinding {
     int id;
     missingId: {
       id = R.id.btnBackspace;
-      ImageButton btnBackspace = ViewBindings.findChildViewById(rootView, id);
+      MaterialButton btnBackspace = ViewBindings.findChildViewById(rootView, id);
       if (btnBackspace == null) {
         break missingId;
       }
