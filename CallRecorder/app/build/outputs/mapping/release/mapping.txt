@@ -3,8 +3,8 @@
 # min_api: 26
 # common_typos_disable
 # {"id":"com.android.tools.r8.mapping","version":"2.2"}
-# pg_map_id: 21e8432
-# pg_map_hash: SHA-256 21e8432f8cf76b3fddf89642b665a7ae259c92b5627a1836e0a6ea716ecbea0a
+# pg_map_id: 5012b03
+# pg_map_hash: SHA-256 5012b03fa3e1470bdf5ec57ae9435298b33974a210c2f3a6831a4d210475ece4
 _COROUTINE.ArtificialStackFrames -> R8$$REMOVED$$CLASS$$0:
 # {"id":"sourceFile","fileName":"CoroutineDebugging.kt"}
 _COROUTINE.CoroutineDebuggingKt -> R8$$REMOVED$$CLASS$$1:
@@ -101080,7 +101080,8 @@ com.callrecorder.service.CallRecorderInCallService -> com.callrecorder.service.C
 # {"id":"sourceFile","fileName":"CallRecorderInCallService.kt"}
     java.util.Map callbackMap -> c
       # {"id":"com.android.tools.r8.residualsignature","signature":"Ljava/util/LinkedHashMap;"}
-    android.telecom.Call currentCall -> d
+    boolean isActive -> d
+    android.telecom.Call currentCall -> e
     0:2:void access$setCurrentCall$cp(android.telecom.Call):29:29 -> <init>
     0:2:void <init>():29 -> <init>
     3:10:void <init>():31:31 -> <init>
@@ -101110,6 +101111,8 @@ com.callrecorder.service.CallRecorderInCallService -> com.callrecorder.service.C
     84:92:java.lang.String resolvePhoneNumber(android.telecom.Call):164:164 -> d
     93:104:java.lang.String resolvePhoneNumber(android.telecom.Call):165:165 -> d
     105:110:java.lang.String resolvePhoneNumber(android.telecom.Call):169:169 -> d
+    1:2:android.os.IBinder onBind(android.content.Intent):186:186 -> onBind
+    3:7:android.os.IBinder onBind(android.content.Intent):187:187 -> onBind
     5:7:void onCallAdded(android.telecom.Call):34:34 -> onCallAdded
     8:32:void onCallAdded(android.telecom.Call):36:36 -> onCallAdded
     33:34:void onCallAdded(android.telecom.Call):39:39 -> onCallAdded
@@ -101149,6 +101152,8 @@ com.callrecorder.service.CallRecorderInCallService -> com.callrecorder.service.C
     46:50:void onCallRemoved(android.telecom.Call):125 -> onCallRemoved
     51:54:void com.callrecorder.service.CallRecordingService$Companion.stopRecording(android.content.Context):574:574 -> onCallRemoved
     51:54:void onCallRemoved(android.telecom.Call):125 -> onCallRemoved
+    1:2:boolean onUnbind(android.content.Intent):191:191 -> onUnbind
+    3:7:boolean onUnbind(android.content.Intent):192:192 -> onUnbind
 com.callrecorder.service.CallRecorderInCallService$Companion -> R8$$REMOVED$$CLASS$$158:
 # {"id":"sourceFile","fileName":"CallRecorderInCallService.kt"}
 com.callrecorder.service.CallRecorderInCallService$onCallAdded$callback$1 -> H0.a:
@@ -101177,11 +101182,11 @@ com.callrecorder.service.CallRecorderInCallService$onCallAdded$callback$1 -> H0.
     113:115:void onStateChanged(android.telecom.Call,int):88 -> onStateChanged
     116:117:void onStateChanged(android.telecom.Call,int):89:89 -> onStateChanged
     118:119:android.telecom.Call com.callrecorder.service.CallRecorderInCallService.access$getCurrentCall$cp():29:29 -> onStateChanged
-    118:119:android.telecom.Call com.callrecorder.service.CallRecorderInCallService$Companion.getCurrentCall():189 -> onStateChanged
+    118:119:android.telecom.Call com.callrecorder.service.CallRecorderInCallService$Companion.getCurrentCall():206 -> onStateChanged
     118:119:void onStateChanged(android.telecom.Call,int):89 -> onStateChanged
     120:126:void onStateChanged(android.telecom.Call,int):89:89 -> onStateChanged
     127:130:void com.callrecorder.service.CallRecorderInCallService.access$setCurrentCall$cp(android.telecom.Call):29:29 -> onStateChanged
-    127:130:void com.callrecorder.service.CallRecorderInCallService$Companion.setCurrentCall(android.telecom.Call):189 -> onStateChanged
+    127:130:void com.callrecorder.service.CallRecorderInCallService$Companion.setCurrentCall(android.telecom.Call):206 -> onStateChanged
     127:130:void onStateChanged(android.telecom.Call,int):89 -> onStateChanged
     131:134:void onStateChanged(android.telecom.Call,int):59:59 -> onStateChanged
     135:137:boolean com.callrecorder.utils.PrefsHelper.isAutoRecordEnabled(android.content.Context):0:0 -> onStateChanged
@@ -101212,7 +101217,7 @@ com.callrecorder.service.CallRecorderInCallService$onCallAdded$callback$1 -> H0.
     249:252:void onStateChanged(android.telecom.Call,int):75:75 -> onStateChanged
     253:254:void onStateChanged(android.telecom.Call,int):48:48 -> onStateChanged
     255:256:void com.callrecorder.service.CallRecorderInCallService.access$setCurrentCall$cp(android.telecom.Call):29:29 -> onStateChanged
-    255:256:void com.callrecorder.service.CallRecorderInCallService$Companion.setCurrentCall(android.telecom.Call):189 -> onStateChanged
+    255:256:void com.callrecorder.service.CallRecorderInCallService$Companion.setCurrentCall(android.telecom.Call):206 -> onStateChanged
     255:256:void onStateChanged(android.telecom.Call,int):48 -> onStateChanged
     257:260:void onStateChanged(android.telecom.Call,int):49:49 -> onStateChanged
     261:266:boolean com.callrecorder.service.CallRecorderInCallService.access$isDefaultDialer(com.callrecorder.service.CallRecorderInCallService):29:29 -> onStateChanged
@@ -102074,24 +102079,25 @@ com.callrecorder.service.CallStateReceiver -> com.callrecorder.service.CallState
     java.lang.String lastOutgoingNumber -> c
     kotlinx.coroutines.CoroutineScope receiverScope -> d
       # {"id":"com.android.tools.r8.residualsignature","signature":"LZ1/c;"}
-    0:5:void <clinit>():179:179 -> <clinit>
+    0:5:void <clinit>():194:194 -> <clinit>
     6:7:void onReceive(android.content.Context,android.content.Intent):65:65 -> <clinit>
     6:7:kotlinx.coroutines.CoroutineDispatcher kotlinx.coroutines.Dispatchers.getIO():65 -> <clinit>
-    6:7:void <clinit>():179 -> <clinit>
-    8:11:kotlin.coroutines.CoroutineContext kotlinx.coroutines.Job$DefaultImpls.plus(kotlinx.coroutines.Job,kotlin.coroutines.CoroutineContext):103:103 -> <clinit>
+    6:7:void <clinit>():194 -> <clinit>
+    8:11:void onReceive(android.content.Context,android.content.Intent):103:103 -> <clinit>
+    8:11:kotlin.coroutines.CoroutineContext kotlinx.coroutines.Job$DefaultImpls.plus(kotlinx.coroutines.Job,kotlin.coroutines.CoroutineContext):103 -> <clinit>
     8:11:kotlin.coroutines.CoroutineContext kotlinx.coroutines.JobSupport.plus(kotlin.coroutines.CoroutineContext):22 -> <clinit>
-    8:11:void <clinit>():179 -> <clinit>
+    8:11:void <clinit>():194 -> <clinit>
     12:22:kotlinx.coroutines.CoroutineScope kotlinx.coroutines.CoroutineScopeKt.CoroutineScope(kotlin.coroutines.CoroutineContext):274:274 -> <clinit>
-    12:22:void <clinit>():179 -> <clinit>
+    12:22:void <clinit>():194 -> <clinit>
     23:28:kotlinx.coroutines.CompletableJob kotlinx.coroutines.JobKt__JobKt.Job(kotlinx.coroutines.Job):376:376 -> <clinit>
     23:28:kotlinx.coroutines.CompletableJob kotlinx.coroutines.JobKt.Job(kotlinx.coroutines.Job):1 -> <clinit>
     23:28:kotlinx.coroutines.CompletableJob kotlinx.coroutines.JobKt__JobKt.Job$default(kotlinx.coroutines.Job,int,java.lang.Object):375 -> <clinit>
     23:28:kotlinx.coroutines.CompletableJob kotlinx.coroutines.JobKt.Job$default(kotlinx.coroutines.Job,int,java.lang.Object):1 -> <clinit>
     23:28:kotlinx.coroutines.CoroutineScope kotlinx.coroutines.CoroutineScopeKt.CoroutineScope(kotlin.coroutines.CoroutineContext):274 -> <clinit>
-    23:28:void <clinit>():179 -> <clinit>
+    23:28:void <clinit>():194 -> <clinit>
     29:35:kotlinx.coroutines.CoroutineScope kotlinx.coroutines.CoroutineScopeKt.CoroutineScope(kotlin.coroutines.CoroutineContext):274:274 -> <clinit>
-    29:35:void <clinit>():179 -> <clinit>
-    36:38:void <clinit>():179:179 -> <clinit>
+    29:35:void <clinit>():194 -> <clinit>
+    36:38:void <clinit>():194:194 -> <clinit>
     0:3:void <init>():36:36 -> <init>
     10:16:void onReceive(android.content.Context,android.content.Intent):84:84 -> onReceive
     10:16:android.content.SharedPreferences com.callrecorder.utils.PrefsHelper.prefs(android.content.Context):84 -> onReceive
@@ -102133,52 +102139,60 @@ com.callrecorder.service.CallStateReceiver -> com.callrecorder.service.CallState
     295:303:void onReceive(android.content.Context,android.content.Intent):86:86 -> onReceive
     304:313:kotlin.Pair kotlin.TuplesKt.to(java.lang.Object,java.lang.Object):43:43 -> onReceive
     304:313:void onReceive(android.content.Context,android.content.Intent):87 -> onReceive
-    314:326:void onReceive(android.content.Context,android.content.Intent):93:93 -> onReceive
-    327:337:void onReceive(android.content.Context,android.content.Intent):94:94 -> onReceive
-    338:341:void onReceive(android.content.Context,android.content.Intent):84:84 -> onReceive
-    338:341:android.content.SharedPreferences com.callrecorder.utils.PrefsHelper.prefs(android.content.Context):84 -> onReceive
-    338:341:java.lang.String com.callrecorder.utils.PrefsHelper.getLastDialedNumber(android.content.Context):68 -> onReceive
-    338:341:void onReceive(android.content.Context,android.content.Intent):95 -> onReceive
-    342:352:java.lang.String com.callrecorder.utils.PrefsHelper.getLastDialedNumber(android.content.Context):68:68 -> onReceive
-    342:352:void onReceive(android.content.Context,android.content.Intent):95 -> onReceive
-    353:361:void onReceive(android.content.Context,android.content.Intent):96:96 -> onReceive
-    362:368:kotlin.Pair kotlin.TuplesKt.to(java.lang.Object,java.lang.Object):43:43 -> onReceive
-    362:368:void onReceive(android.content.Context,android.content.Intent):97 -> onReceive
-    369:370:java.lang.Object kotlin.Pair.component1():0:0 -> onReceive
-    369:370:void onReceive(android.content.Context,android.content.Intent):81 -> onReceive
-    371:372:void onReceive(android.content.Context,android.content.Intent):81:81 -> onReceive
-    373:374:java.lang.Object kotlin.Pair.component2():0:0 -> onReceive
-    373:374:void onReceive(android.content.Context,android.content.Intent):81 -> onReceive
-    375:376:void onReceive(android.content.Context,android.content.Intent):81:81 -> onReceive
-    377:378:void onReceive(android.content.Context,android.content.Intent):106:106 -> onReceive
-    379:380:void onReceive(android.content.Context,android.content.Intent):107:107 -> onReceive
-    381:386:void onReceive(android.content.Context,android.content.Intent):109:109 -> onReceive
-    387:392:void onReceive(android.content.Context,android.content.Intent):101:101 -> onReceive
-    393:394:void onReceive(android.content.Context,android.content.Intent):113:113 -> onReceive
-    395:400:boolean kotlin.jvm.internal.Intrinsics.areEqual(java.lang.Object,java.lang.Object):169:169 -> onReceive
-    395:400:void onReceive(android.content.Context,android.content.Intent):113 -> onReceive
-    401:402:void onReceive(android.content.Context,android.content.Intent):114:114 -> onReceive
-    403:406:boolean kotlin.jvm.internal.Intrinsics.areEqual(java.lang.Object,java.lang.Object):169:169 -> onReceive
-    403:406:void onReceive(android.content.Context,android.content.Intent):114 -> onReceive
-    407:408:void onReceive(android.content.Context,android.content.Intent):115:115 -> onReceive
-    409:412:boolean kotlin.jvm.internal.Intrinsics.areEqual(java.lang.Object,java.lang.Object):169:169 -> onReceive
-    409:412:void onReceive(android.content.Context,android.content.Intent):115 -> onReceive
-    413:414:void onReceive(android.content.Context,android.content.Intent):118:118 -> onReceive
-    415:416:void onReceive(android.content.Context,android.content.Intent):120:120 -> onReceive
-    417:418:void onReceive(android.content.Context,android.content.Intent):121:121 -> onReceive
-    419:422:void onReceive(android.content.Context,android.content.Intent):122:122 -> onReceive
-    423:427:void onReceive(android.content.Context,android.content.Intent):127:127 -> onReceive
-    428:429:void onReceive(android.content.Context,android.content.Intent):128:128 -> onReceive
-    430:436:void com.callrecorder.service.CallRecordingService$Companion.stopRecording(android.content.Context):575:575 -> onReceive
-    430:436:void onReceive(android.content.Context,android.content.Intent):128 -> onReceive
-    437:441:void com.callrecorder.service.CallRecordingService$Companion.stopRecording(android.content.Context):576:576 -> onReceive
-    437:441:void onReceive(android.content.Context,android.content.Intent):128 -> onReceive
-    442:447:void com.callrecorder.service.CallRecordingService$Companion.stopRecording(android.content.Context):574:574 -> onReceive
-    442:447:void onReceive(android.content.Context,android.content.Intent):128 -> onReceive
-    448:469:void onReceive(android.content.Context,android.content.Intent):133:133 -> onReceive
-    470:476:void onReceive(android.content.Context,android.content.Intent):134:134 -> onReceive
-    477:488:void onReceive(android.content.Context,android.content.Intent):135:135 -> onReceive
-    489:494:void onReceive(android.content.Context,android.content.Intent):146:146 -> onReceive
+    314:315:void onReceive(android.content.Context,android.content.Intent):98:98 -> onReceive
+    316:319:boolean com.callrecorder.service.CallRecorderInCallService.access$isActive$cp():29:29 -> onReceive
+    316:319:boolean com.callrecorder.service.CallRecorderInCallService$Companion.isActive():203 -> onReceive
+    316:319:void onReceive(android.content.Context,android.content.Intent):98 -> onReceive
+    320:321:void onReceive(android.content.Context,android.content.Intent):100:100 -> onReceive
+    322:324:void onReceive(android.content.Context,android.content.Intent):99:99 -> onReceive
+    325:326:void onReceive(android.content.Context,android.content.Intent):101:101 -> onReceive
+    327:329:void onReceive(android.content.Context,android.content.Intent):102:102 -> onReceive
+    330:342:void onReceive(android.content.Context,android.content.Intent):108:108 -> onReceive
+    343:353:void onReceive(android.content.Context,android.content.Intent):109:109 -> onReceive
+    354:357:void onReceive(android.content.Context,android.content.Intent):84:84 -> onReceive
+    354:357:android.content.SharedPreferences com.callrecorder.utils.PrefsHelper.prefs(android.content.Context):84 -> onReceive
+    354:357:java.lang.String com.callrecorder.utils.PrefsHelper.getLastDialedNumber(android.content.Context):68 -> onReceive
+    354:357:void onReceive(android.content.Context,android.content.Intent):110 -> onReceive
+    358:368:java.lang.String com.callrecorder.utils.PrefsHelper.getLastDialedNumber(android.content.Context):68:68 -> onReceive
+    358:368:void onReceive(android.content.Context,android.content.Intent):110 -> onReceive
+    369:377:void onReceive(android.content.Context,android.content.Intent):111:111 -> onReceive
+    378:384:kotlin.Pair kotlin.TuplesKt.to(java.lang.Object,java.lang.Object):43:43 -> onReceive
+    378:384:void onReceive(android.content.Context,android.content.Intent):112 -> onReceive
+    385:386:java.lang.Object kotlin.Pair.component1():0:0 -> onReceive
+    385:386:void onReceive(android.content.Context,android.content.Intent):81 -> onReceive
+    387:388:void onReceive(android.content.Context,android.content.Intent):81:81 -> onReceive
+    389:390:java.lang.Object kotlin.Pair.component2():0:0 -> onReceive
+    389:390:void onReceive(android.content.Context,android.content.Intent):81 -> onReceive
+    391:392:void onReceive(android.content.Context,android.content.Intent):81:81 -> onReceive
+    393:394:void onReceive(android.content.Context,android.content.Intent):121:121 -> onReceive
+    395:396:void onReceive(android.content.Context,android.content.Intent):122:122 -> onReceive
+    397:402:void onReceive(android.content.Context,android.content.Intent):124:124 -> onReceive
+    403:408:void onReceive(android.content.Context,android.content.Intent):116:116 -> onReceive
+    409:410:void onReceive(android.content.Context,android.content.Intent):128:128 -> onReceive
+    411:416:boolean kotlin.jvm.internal.Intrinsics.areEqual(java.lang.Object,java.lang.Object):169:169 -> onReceive
+    411:416:void onReceive(android.content.Context,android.content.Intent):128 -> onReceive
+    417:418:void onReceive(android.content.Context,android.content.Intent):129:129 -> onReceive
+    419:422:boolean kotlin.jvm.internal.Intrinsics.areEqual(java.lang.Object,java.lang.Object):169:169 -> onReceive
+    419:422:void onReceive(android.content.Context,android.content.Intent):129 -> onReceive
+    423:424:void onReceive(android.content.Context,android.content.Intent):130:130 -> onReceive
+    425:428:boolean kotlin.jvm.internal.Intrinsics.areEqual(java.lang.Object,java.lang.Object):169:169 -> onReceive
+    425:428:void onReceive(android.content.Context,android.content.Intent):130 -> onReceive
+    429:430:void onReceive(android.content.Context,android.content.Intent):133:133 -> onReceive
+    431:432:void onReceive(android.content.Context,android.content.Intent):135:135 -> onReceive
+    433:434:void onReceive(android.content.Context,android.content.Intent):136:136 -> onReceive
+    435:438:void onReceive(android.content.Context,android.content.Intent):137:137 -> onReceive
+    439:443:void onReceive(android.content.Context,android.content.Intent):142:142 -> onReceive
+    444:445:void onReceive(android.content.Context,android.content.Intent):143:143 -> onReceive
+    446:452:void com.callrecorder.service.CallRecordingService$Companion.stopRecording(android.content.Context):575:575 -> onReceive
+    446:452:void onReceive(android.content.Context,android.content.Intent):143 -> onReceive
+    453:457:void com.callrecorder.service.CallRecordingService$Companion.stopRecording(android.content.Context):576:576 -> onReceive
+    453:457:void onReceive(android.content.Context,android.content.Intent):143 -> onReceive
+    458:463:void com.callrecorder.service.CallRecordingService$Companion.stopRecording(android.content.Context):574:574 -> onReceive
+    458:463:void onReceive(android.content.Context,android.content.Intent):143 -> onReceive
+    464:485:void onReceive(android.content.Context,android.content.Intent):148:148 -> onReceive
+    486:492:void onReceive(android.content.Context,android.content.Intent):149:149 -> onReceive
+    493:504:void onReceive(android.content.Context,android.content.Intent):150:150 -> onReceive
+    505:510:void onReceive(android.content.Context,android.content.Intent):161:161 -> onReceive
 com.callrecorder.service.CallStateReceiver$onReceive$1 -> H0.i:
 # {"id":"sourceFile","fileName":"CallStateReceiver.kt"}
     int label -> g
@@ -102190,13 +102204,13 @@ com.callrecorder.service.CallStateReceiver$onReceive$1 -> H0.i:
     4:16:java.lang.Object invoke(java.lang.Object,java.lang.Object):0 -> l
     0:9:kotlin.coroutines.Continuation create(java.lang.Object,kotlin.coroutines.Continuation):0:0 -> o
       # {"id":"com.android.tools.r8.residualsignature","signature":"(LC1/d;Ljava/lang/Object;)LC1/d;"}
-    2:23:java.lang.Object invokeSuspend(java.lang.Object):135:135 -> q
-    24:27:java.lang.Object invokeSuspend(java.lang.Object):136:136 -> q
+    2:23:java.lang.Object invokeSuspend(java.lang.Object):150:150 -> q
+    24:27:java.lang.Object invokeSuspend(java.lang.Object):151:151 -> q
     28:35:java.lang.Object com.callrecorder.service.CrmSyncService.logCallEvent$default(com.callrecorder.service.CrmSyncService,android.content.Context,java.lang.String,java.lang.String,long,java.lang.String,kotlin.coroutines.Continuation,int,java.lang.Object):178:178 -> q
-    28:35:java.lang.Object invokeSuspend(java.lang.Object):136 -> q
+    28:35:java.lang.Object invokeSuspend(java.lang.Object):151 -> q
     36:51:java.lang.Object com.callrecorder.service.CrmSyncService.logCallEvent$default(com.callrecorder.service.CrmSyncService,android.content.Context,java.lang.String,java.lang.String,long,java.lang.String,kotlin.coroutines.Continuation,int,java.lang.Object):173:173 -> q
-    36:51:java.lang.Object invokeSuspend(java.lang.Object):136 -> q
-    52:54:java.lang.Object invokeSuspend(java.lang.Object):142:142 -> q
+    36:51:java.lang.Object invokeSuspend(java.lang.Object):151 -> q
+    52:54:java.lang.Object invokeSuspend(java.lang.Object):157:157 -> q
 com.callrecorder.service.CrmSyncService -> H0.n:
 # {"id":"sourceFile","fileName":"CrmSyncService.kt"}
     com.callrecorder.service.CrmSyncService INSTANCE -> a
@@ -102347,21 +102361,19 @@ com.callrecorder.service.CrmSyncService$logCallEvent$2 -> H0.k:
     106:110:okhttp3.Call okhttp3.OkHttpClient.newCall(okhttp3.Request):268:268 -> q
     106:110:java.lang.Object invokeSuspend(java.lang.Object):213 -> q
     111:114:java.lang.Object invokeSuspend(java.lang.Object):213:213 -> q
-    115:128:java.lang.Object invokeSuspend(java.lang.Object):214:214 -> q
-    129:137:boolean okhttp3.Response.isSuccessful():147:147 -> q
-    129:137:java.lang.Object invokeSuspend(java.lang.Object):216 -> q
-    138:145:java.lang.Object invokeSuspend(java.lang.Object):216:216 -> q
-    146:170:java.lang.Object invokeSuspend(java.lang.Object):217:217 -> q
-    171:172:java.lang.Boolean kotlin.coroutines.jvm.internal.Boxing.boxBoolean(boolean):20:20 -> q
-    171:172:java.lang.Object invokeSuspend(java.lang.Object):218 -> q
-    173:181:kotlin.Pair kotlin.TuplesKt.to(java.lang.Object,java.lang.Object):43:43 -> q
-    173:181:java.lang.Object invokeSuspend(java.lang.Object):218 -> q
-    182:205:java.lang.Object invokeSuspend(java.lang.Object):220:220 -> q
-    206:224:java.lang.Object invokeSuspend(java.lang.Object):221:221 -> q
-    225:226:java.lang.Boolean kotlin.coroutines.jvm.internal.Boxing.boxBoolean(boolean):20:20 -> q
-    225:226:java.lang.Object invokeSuspend(java.lang.Object):222 -> q
-    227:233:kotlin.Pair kotlin.TuplesKt.to(java.lang.Object,java.lang.Object):43:43 -> q
-    227:233:java.lang.Object invokeSuspend(java.lang.Object):222 -> q
+    115:127:java.lang.Object invokeSuspend(java.lang.Object):214:214 -> q
+    128:163:java.lang.Object invokeSuspend(java.lang.Object):216:216 -> q
+    164:169:java.lang.Object invokeSuspend(java.lang.Object):217:217 -> q
+    170:188:java.lang.Object invokeSuspend(java.lang.Object):218:218 -> q
+    189:190:java.lang.Boolean kotlin.coroutines.jvm.internal.Boxing.boxBoolean(boolean):20:20 -> q
+    189:190:java.lang.Object invokeSuspend(java.lang.Object):219 -> q
+    191:196:kotlin.Pair kotlin.TuplesKt.to(java.lang.Object,java.lang.Object):43:43 -> q
+    191:196:java.lang.Object invokeSuspend(java.lang.Object):219 -> q
+    197:215:java.lang.Object invokeSuspend(java.lang.Object):221:221 -> q
+    216:217:java.lang.Boolean kotlin.coroutines.jvm.internal.Boxing.boxBoolean(boolean):20:20 -> q
+    216:217:java.lang.Object invokeSuspend(java.lang.Object):222 -> q
+    218:223:kotlin.Pair kotlin.TuplesKt.to(java.lang.Object,java.lang.Object):43:43 -> q
+    218:223:java.lang.Object invokeSuspend(java.lang.Object):222 -> q
 com.callrecorder.service.CrmSyncService$sync$1 -> H0.l:
 # {"id":"sourceFile","fileName":"CrmSyncService.kt"}
     java.lang.Object L$0 -> f
@@ -102419,21 +102431,19 @@ com.callrecorder.service.CrmSyncService$sync$2 -> H0.m:
     144:148:okhttp3.Call okhttp3.OkHttpClient.newCall(okhttp3.Request):268:268 -> q
     144:148:java.lang.Object invokeSuspend(java.lang.Object):138 -> q
     149:152:java.lang.Object invokeSuspend(java.lang.Object):138:138 -> q
-    153:166:java.lang.Object invokeSuspend(java.lang.Object):139:139 -> q
-    167:175:boolean okhttp3.Response.isSuccessful():147:147 -> q
-    167:175:java.lang.Object invokeSuspend(java.lang.Object):141 -> q
-    176:183:java.lang.Object invokeSuspend(java.lang.Object):141:141 -> q
-    184:208:java.lang.Object invokeSuspend(java.lang.Object):142:142 -> q
-    209:210:java.lang.Boolean kotlin.coroutines.jvm.internal.Boxing.boxBoolean(boolean):20:20 -> q
-    209:210:java.lang.Object invokeSuspend(java.lang.Object):143 -> q
-    211:219:kotlin.Pair kotlin.TuplesKt.to(java.lang.Object,java.lang.Object):43:43 -> q
-    211:219:java.lang.Object invokeSuspend(java.lang.Object):143 -> q
-    220:243:java.lang.Object invokeSuspend(java.lang.Object):145:145 -> q
-    244:262:java.lang.Object invokeSuspend(java.lang.Object):146:146 -> q
-    263:264:java.lang.Boolean kotlin.coroutines.jvm.internal.Boxing.boxBoolean(boolean):20:20 -> q
-    263:264:java.lang.Object invokeSuspend(java.lang.Object):147 -> q
-    265:271:kotlin.Pair kotlin.TuplesKt.to(java.lang.Object,java.lang.Object):43:43 -> q
-    265:271:java.lang.Object invokeSuspend(java.lang.Object):147 -> q
+    153:165:java.lang.Object invokeSuspend(java.lang.Object):139:139 -> q
+    166:201:java.lang.Object invokeSuspend(java.lang.Object):141:141 -> q
+    202:207:java.lang.Object invokeSuspend(java.lang.Object):142:142 -> q
+    208:226:java.lang.Object invokeSuspend(java.lang.Object):143:143 -> q
+    227:228:java.lang.Boolean kotlin.coroutines.jvm.internal.Boxing.boxBoolean(boolean):20:20 -> q
+    227:228:java.lang.Object invokeSuspend(java.lang.Object):144 -> q
+    229:234:kotlin.Pair kotlin.TuplesKt.to(java.lang.Object,java.lang.Object):43:43 -> q
+    229:234:java.lang.Object invokeSuspend(java.lang.Object):144 -> q
+    235:253:java.lang.Object invokeSuspend(java.lang.Object):146:146 -> q
+    254:255:java.lang.Boolean kotlin.coroutines.jvm.internal.Boxing.boxBoolean(boolean):20:20 -> q
+    254:255:java.lang.Object invokeSuspend(java.lang.Object):147 -> q
+    256:261:kotlin.Pair kotlin.TuplesKt.to(java.lang.Object,java.lang.Object):43:43 -> q
+    256:261:java.lang.Object invokeSuspend(java.lang.Object):147 -> q
 com.callrecorder.service.RecordingOverlayManager -> H0.r:
 # {"id":"sourceFile","fileName":"RecordingOverlayManager.kt"}
     android.view.View overlayView -> a
@@ -102959,10 +102969,10 @@ com.callrecorder.ui.DialerActivity$$ExternalSyntheticLambda1 -> I0.b:
     0:9:void I0.DialerActivity$$ExternalSyntheticLambda1.<init>(java.lang.Object,int,java.lang.Object):0:0 -> <init>
       # {"id":"com.android.tools.r8.synthesized"}
     9:12:kotlin.jvm.functions.Function1 com.callrecorder.ui.calls.CallLogAdapter.access$getOnCall$p(com.callrecorder.ui.calls.CallLogAdapter):19:19 -> onClick
-    9:12:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind$lambda$1(com.callrecorder.ui.calls.CallLogAdapter,com.callrecorder.ui.calls.CallLogEntry,android.view.View):94 -> onClick
+    9:12:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind$lambda$1(com.callrecorder.ui.calls.CallLogAdapter,com.callrecorder.ui.calls.CallLogEntry,android.view.View):101 -> onClick
     9:12:void I0.DialerActivity$$ExternalSyntheticLambda1.onClick(android.view.View):0 -> onClick
       # {"id":"com.android.tools.r8.synthesized"}
-    13:18:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind$lambda$1(com.callrecorder.ui.calls.CallLogAdapter,com.callrecorder.ui.calls.CallLogEntry,android.view.View):94:94 -> onClick
+    13:18:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind$lambda$1(com.callrecorder.ui.calls.CallLogAdapter,com.callrecorder.ui.calls.CallLogEntry,android.view.View):101:101 -> onClick
     13:18:void I0.DialerActivity$$ExternalSyntheticLambda1.onClick(android.view.View):0 -> onClick
     19:27:void com.callrecorder.ui.DialerFragment.append(java.lang.String):121:121 -> onClick
     19:27:void com.callrecorder.ui.DialerFragment.setupDialPad$lambda$4$lambda$3$lambda$1(com.callrecorder.ui.DialerFragment,java.lang.String,android.view.View):81 -> onClick
@@ -103386,7 +103396,7 @@ com.callrecorder.ui.InCallActivity -> com.callrecorder.ui.InCallActivity:
     198:207:void onCreate(android.os.Bundle):62:62 -> onCreate
     208:209:void onCreate(android.os.Bundle):65:65 -> onCreate
     210:213:android.telecom.Call com.callrecorder.service.CallRecorderInCallService.access$getCurrentCall$cp():29:29 -> onCreate
-    210:213:android.telecom.Call com.callrecorder.service.CallRecorderInCallService$Companion.getCurrentCall():189 -> onCreate
+    210:213:android.telecom.Call com.callrecorder.service.CallRecorderInCallService$Companion.getCurrentCall():206 -> onCreate
     210:213:void onCreate(android.os.Bundle):65 -> onCreate
     214:217:void onCreate(android.os.Bundle):67:67 -> onCreate
     218:235:void onCreate(android.os.Bundle):72:72 -> onCreate
@@ -103442,7 +103452,7 @@ com.callrecorder.ui.InCallActivity -> com.callrecorder.ui.InCallActivity:
     7:10:void onDestroy():141:141 -> onDestroy
     11:12:void onDestroy():142:142 -> onDestroy
     13:16:android.telecom.Call com.callrecorder.service.CallRecorderInCallService.access$getCurrentCall$cp():29:29 -> onDestroy
-    13:16:android.telecom.Call com.callrecorder.service.CallRecorderInCallService$Companion.getCurrentCall():189 -> onDestroy
+    13:16:android.telecom.Call com.callrecorder.service.CallRecorderInCallService$Companion.getCurrentCall():206 -> onDestroy
     13:16:void onDestroy():142 -> onDestroy
     17:19:void onDestroy():142:142 -> onDestroy
     20:23:void onDestroy():144:144 -> onDestroy
@@ -103469,10 +103479,10 @@ com.callrecorder.ui.InCallActivity$$ExternalSyntheticLambda3 -> I0.h:
     16:17:void com.callrecorder.ui.InCallActivity.onCreate$lambda$6(com.callrecorder.ui.InCallActivity,android.view.View):120:120 -> onClick
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroid/view/View;)V"}
     18:22:android.telecom.Call com.callrecorder.service.CallRecorderInCallService.access$getCurrentCall$cp():29:29 -> onClick
-    18:22:android.telecom.Call com.callrecorder.service.CallRecorderInCallService$Companion.getCurrentCall():189 -> onClick
-    18:22:void com.callrecorder.service.CallRecorderInCallService$Companion.rejectCurrentCall():196 -> onClick
+    18:22:android.telecom.Call com.callrecorder.service.CallRecorderInCallService$Companion.getCurrentCall():206 -> onClick
+    18:22:void com.callrecorder.service.CallRecorderInCallService$Companion.rejectCurrentCall():213 -> onClick
     18:22:void com.callrecorder.ui.InCallActivity.onCreate$lambda$6(com.callrecorder.ui.InCallActivity,android.view.View):120 -> onClick
-    23:25:void com.callrecorder.service.CallRecorderInCallService$Companion.rejectCurrentCall():196:196 -> onClick
+    23:25:void com.callrecorder.service.CallRecorderInCallService$Companion.rejectCurrentCall():213:213 -> onClick
     23:25:void com.callrecorder.ui.InCallActivity.onCreate$lambda$6(com.callrecorder.ui.InCallActivity,android.view.View):120 -> onClick
     26:31:void com.callrecorder.ui.InCallActivity.onCreate$lambda$6(com.callrecorder.ui.InCallActivity,android.view.View):121:121 -> onClick
     32:39:void com.callrecorder.ui.InCallActivity.onCreate$lambda$5(com.callrecorder.ui.InCallActivity,android.view.View):109:109 -> onClick
@@ -103967,11 +103977,11 @@ com.callrecorder.ui.IncomingCallActivity$$ExternalSyntheticLambda3 -> I0.j:
     8:9:void I0.IncomingCallActivity$$ExternalSyntheticLambda3.onClick(android.view.View):0 -> onClick
       # {"id":"com.android.tools.r8.synthesized"}
     10:14:android.telecom.Call com.callrecorder.service.CallRecorderInCallService.access$getCurrentCall$cp():29:29 -> onClick
-    10:14:android.telecom.Call com.callrecorder.service.CallRecorderInCallService$Companion.getCurrentCall():189 -> onClick
-    10:14:void com.callrecorder.service.CallRecorderInCallService$Companion.rejectCurrentCall():196 -> onClick
+    10:14:android.telecom.Call com.callrecorder.service.CallRecorderInCallService$Companion.getCurrentCall():206 -> onClick
+    10:14:void com.callrecorder.service.CallRecorderInCallService$Companion.rejectCurrentCall():213 -> onClick
     10:14:void com.callrecorder.ui.IncomingCallActivity.onCreate$lambda$3(com.callrecorder.ui.IncomingCallActivity,android.view.View):61 -> onClick
     10:14:void I0.IncomingCallActivity$$ExternalSyntheticLambda3.onClick(android.view.View):0 -> onClick
-    15:17:void com.callrecorder.service.CallRecorderInCallService$Companion.rejectCurrentCall():196:196 -> onClick
+    15:17:void com.callrecorder.service.CallRecorderInCallService$Companion.rejectCurrentCall():213:213 -> onClick
     15:17:void com.callrecorder.ui.IncomingCallActivity.onCreate$lambda$3(com.callrecorder.ui.IncomingCallActivity,android.view.View):61 -> onClick
     15:17:void I0.IncomingCallActivity$$ExternalSyntheticLambda3.onClick(android.view.View):0 -> onClick
     18:23:void com.callrecorder.ui.IncomingCallActivity.onCreate$lambda$3(com.callrecorder.ui.IncomingCallActivity,android.view.View):62:62 -> onClick
@@ -103980,11 +103990,11 @@ com.callrecorder.ui.IncomingCallActivity$$ExternalSyntheticLambda3 -> I0.j:
     28:29:void com.callrecorder.ui.IncomingCallActivity.onCreate$lambda$2(com.callrecorder.ui.IncomingCallActivity,android.view.View):55:55 -> onClick
     28:29:void I0.IncomingCallActivity$$ExternalSyntheticLambda3.onClick(android.view.View):0 -> onClick
     30:33:android.telecom.Call com.callrecorder.service.CallRecorderInCallService.access$getCurrentCall$cp():29:29 -> onClick
-    30:33:android.telecom.Call com.callrecorder.service.CallRecorderInCallService$Companion.getCurrentCall():189 -> onClick
-    30:33:void com.callrecorder.service.CallRecorderInCallService$Companion.answerCurrentCall():192 -> onClick
+    30:33:android.telecom.Call com.callrecorder.service.CallRecorderInCallService$Companion.getCurrentCall():206 -> onClick
+    30:33:void com.callrecorder.service.CallRecorderInCallService$Companion.answerCurrentCall():209 -> onClick
     30:33:void com.callrecorder.ui.IncomingCallActivity.onCreate$lambda$2(com.callrecorder.ui.IncomingCallActivity,android.view.View):55 -> onClick
     30:33:void I0.IncomingCallActivity$$ExternalSyntheticLambda3.onClick(android.view.View):0 -> onClick
-    34:36:void com.callrecorder.service.CallRecorderInCallService$Companion.answerCurrentCall():192:192 -> onClick
+    34:36:void com.callrecorder.service.CallRecorderInCallService$Companion.answerCurrentCall():209:209 -> onClick
     34:36:void com.callrecorder.ui.IncomingCallActivity.onCreate$lambda$2(com.callrecorder.ui.IncomingCallActivity,android.view.View):55 -> onClick
     34:36:void I0.IncomingCallActivity$$ExternalSyntheticLambda3.onClick(android.view.View):0 -> onClick
     37:41:void com.callrecorder.ui.IncomingCallActivity.onCreate$lambda$2(com.callrecorder.ui.IncomingCallActivity,android.view.View):56:56 -> onClick
@@ -104265,11 +104275,11 @@ com.callrecorder.ui.calls.CallLogAdapter -> J0.c:
       # {"id":"com.android.tools.r8.residualsignature","signature":"LK1/l;"}
     com.callrecorder.ui.calls.CallLogAdapter$Companion$DIFF$1 DIFF -> e
       # {"id":"com.android.tools.r8.residualsignature","signature":"LJ0/a;"}
-    0:2:void <clinit>():117:117 -> <clinit>
+    0:2:void <clinit>():124:124 -> <clinit>
     3:5:void androidx.recyclerview.widget.DiffUtil$ItemCallback.<init>():0:0 -> <clinit>
-    3:5:void com.callrecorder.ui.calls.CallLogAdapter$Companion$DIFF$1.<init>():117 -> <clinit>
-    3:5:void <clinit>():117 -> <clinit>
-    6:8:void <clinit>():117:117 -> <clinit>
+    3:5:void com.callrecorder.ui.calls.CallLogAdapter$Companion$DIFF$1.<init>():124 -> <clinit>
+    3:5:void <clinit>():124 -> <clinit>
+    6:8:void <clinit>():124:124 -> <clinit>
     0:4:void <init>(kotlin.jvm.functions.Function1):21:21 -> <init>
       # {"id":"com.android.tools.r8.residualsignature","signature":"(LJ0/f;)V"}
     5:7:void <init>(kotlin.jvm.functions.Function1):20:20 -> <init>
@@ -104278,294 +104288,306 @@ com.callrecorder.ui.calls.CallLogAdapter -> J0.c:
     6:11:java.util.List androidx.recyclerview.widget.AsyncListDiffer.getCurrentList():216:216 -> d
     6:11:java.lang.Object androidx.recyclerview.widget.ListAdapter.getItem(int):150 -> d
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
-    6:11:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    6:11:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     6:11:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     12:15:java.lang.Object androidx.recyclerview.widget.ListAdapter.getItem(int):150:150 -> d
-    12:15:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    12:15:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     12:15:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
-    16:22:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103:103 -> d
+    16:22:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110:110 -> d
     16:22:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     23:26:com.google.android.material.card.MaterialCardView com.callrecorder.databinding.ItemCallLogBinding.getRoot():70:70 -> d
     23:26:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):26 -> d
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
-    23:26:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    23:26:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     23:26:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     27:30:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):26:26 -> d
-    27:30:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    27:30:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     27:30:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     31:53:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):29:29 -> d
-    31:53:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    31:53:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     31:53:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     54:68:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):30:30 -> d
-    54:68:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    54:68:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     54:68:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     69:78:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):33:33 -> d
-    69:78:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    69:78:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     69:78:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     79:81:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):38:38 -> d
-    79:81:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    79:81:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     79:81:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     82:84:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):37:37 -> d
-    82:84:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    82:84:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     82:84:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     85:87:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):36:36 -> d
-    85:87:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    85:87:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     85:87:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     88:90:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):35:35 -> d
-    88:90:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    88:90:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     88:90:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     91:92:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):34:34 -> d
-    91:92:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    91:92:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     91:92:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     93:97:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):33:33 -> d
-    93:97:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    93:97:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     93:97:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     98:102:java.lang.String access$formatDate(com.callrecorder.ui.calls.CallLogAdapter,long):19:19 -> d
     98:102:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):42 -> d
-    98:102:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    98:102:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     98:102:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
-    103:113:java.lang.String formatDate(long):106:106 -> d
+    103:113:java.lang.String formatDate(long):113:113 -> d
     103:113:java.lang.String access$formatDate(com.callrecorder.ui.calls.CallLogAdapter,long):19 -> d
     103:113:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):42 -> d
-    103:113:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    103:113:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     103:113:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
-    114:129:java.lang.String formatDate(long):107:107 -> d
+    114:129:java.lang.String formatDate(long):114:114 -> d
     114:129:java.lang.String access$formatDate(com.callrecorder.ui.calls.CallLogAdapter,long):19 -> d
     114:129:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):42 -> d
-    114:129:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    114:129:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     114:129:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     130:134:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):42:42 -> d
-    130:134:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    130:134:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     130:134:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     135:142:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):43:43 -> d
-    135:142:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    135:142:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     135:142:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
-    143:151:java.lang.String formatDuration(long):111:111 -> d
+    143:151:java.lang.String formatDuration(long):118:118 -> d
     143:151:java.lang.String access$formatDuration(com.callrecorder.ui.calls.CallLogAdapter,long):19 -> d
     143:151:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):43 -> d
-    143:151:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    143:151:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     143:151:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
-    152:154:java.lang.String formatDuration(long):112:112 -> d
+    152:154:java.lang.String formatDuration(long):119:119 -> d
     152:154:java.lang.String access$formatDuration(com.callrecorder.ui.calls.CallLogAdapter,long):19 -> d
     152:154:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):43 -> d
-    152:154:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    152:154:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     152:154:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
-    155:199:java.lang.String formatDuration(long):113:113 -> d
+    155:199:java.lang.String formatDuration(long):120:120 -> d
     155:199:java.lang.String access$formatDuration(com.callrecorder.ui.calls.CallLogAdapter,long):19 -> d
     155:199:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):43 -> d
-    155:199:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    155:199:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     155:199:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     200:222:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):43:43 -> d
-    200:222:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    200:222:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     200:222:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     223:224:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):55:55 -> d
-    223:224:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    223:224:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     223:224:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     225:232:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):56:56 -> d
-    225:232:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    225:232:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     225:232:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     233:238:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):55:55 -> d
-    233:238:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    233:238:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     233:238:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     239:240:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):53:53 -> d
-    239:240:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    239:240:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     239:240:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     241:248:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):54:54 -> d
-    241:248:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    241:248:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     241:248:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     249:254:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):53:53 -> d
-    249:254:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    249:254:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     249:254:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     255:256:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):51:51 -> d
-    255:256:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    255:256:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     255:256:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     257:264:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):52:52 -> d
-    257:264:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    257:264:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     257:264:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     265:270:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):51:51 -> d
-    265:270:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    265:270:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     265:270:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     271:275:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):49:49 -> d
-    271:275:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    271:275:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     271:275:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     276:286:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):50:50 -> d
-    276:286:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    276:286:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     276:286:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     287:292:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):49:49 -> d
-    287:292:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    287:292:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     287:292:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     293:297:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):47:47 -> d
-    293:297:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    293:297:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     293:297:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     298:308:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):48:48 -> d
-    298:308:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    298:308:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     298:308:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     309:313:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):47:47 -> d
-    309:313:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    309:313:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     309:313:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     314:333:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):46:46 -> d
-    314:333:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    314:333:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     314:333:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     334:338:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):58:58 -> d
-    334:338:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    334:338:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     334:338:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     339:342:int androidx.core.content.ContextCompat.getColor(android.content.Context,int):529:529 -> d
     339:342:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):59 -> d
-    339:342:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    339:342:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     339:342:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     343:345:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):59:59 -> d
-    343:345:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    343:345:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     343:345:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     346:349:int androidx.core.content.ContextCompat.getColor(android.content.Context,int):529:529 -> d
     346:349:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):61 -> d
-    346:349:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    346:349:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     346:349:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     350:353:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):61:61 -> d
-    350:353:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    350:353:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     350:353:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     354:356:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):60:60 -> d
-    354:356:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    354:356:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     354:356:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
-    357:377:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):64:64 -> d
-    357:377:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
-    357:377:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
-    378:380:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):74:74 -> d
-    378:380:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
-    378:380:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
-    381:388:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):75:75 -> d
-    381:388:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
-    381:388:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
-    389:392:int androidx.core.content.ContextCompat.getColor(android.content.Context,int):529:529 -> d
-    389:392:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):76 -> d
-    389:392:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
-    389:392:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
-    393:398:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):76:76 -> d
-    393:398:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
-    393:398:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
-    399:402:int androidx.core.content.ContextCompat.getColor(android.content.Context,int):529:529 -> d
-    399:402:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):78 -> d
-    399:402:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
-    399:402:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
-    403:406:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):78:78 -> d
-    403:406:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
-    403:406:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
-    407:409:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):77:77 -> d
-    407:409:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
-    407:409:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
-    410:420:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):80:80 -> d
-    410:420:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
-    410:420:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
-    421:423:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):81:81 -> d
-    421:423:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    357:379:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):64:64 -> d
+    357:379:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
+    357:379:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
+    380:382:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):81:81 -> d
+    380:382:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
+    380:382:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
+    383:390:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):82:82 -> d
+    383:390:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
+    383:390:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
+    391:394:int androidx.core.content.ContextCompat.getColor(android.content.Context,int):529:529 -> d
+    391:394:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):83 -> d
+    391:394:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
+    391:394:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
+    395:400:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):83:83 -> d
+    395:400:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
+    395:400:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
+    401:404:int androidx.core.content.ContextCompat.getColor(android.content.Context,int):529:529 -> d
+    401:404:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):85 -> d
+    401:404:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
+    401:404:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
+    405:408:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):85:85 -> d
+    405:408:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
+    405:408:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
+    409:413:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):84:84 -> d
+    409:413:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
+    409:413:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
+    414:420:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):87:87 -> d
+    414:420:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
+    414:420:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
+    421:423:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):88:88 -> d
+    421:423:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     421:423:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
-    424:427:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):82:82 -> d
-    424:427:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    424:427:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):89:89 -> d
+    424:427:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     424:427:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
-    428:431:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):84:84 -> d
-    428:431:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    428:431:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):91:91 -> d
+    428:431:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     428:431:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     432:433:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):64:64 -> d
-    432:433:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    432:433:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     432:433:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     434:436:void kotlin.NoWhenBranchMatchedException.<init>():9:9 -> d
     434:436:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):64 -> d
-    434:436:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    434:436:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     434:436:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     437:437:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):64:64 -> d
-    437:437:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    437:437:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     437:437:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     438:440:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):66:66 -> d
-    438:440:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    438:440:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     438:440:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     441:448:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):67:67 -> d
-    441:448:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    441:448:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     441:448:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     449:452:int androidx.core.content.ContextCompat.getColor(android.content.Context,int):529:529 -> d
     449:452:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):68 -> d
-    449:452:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    449:452:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     449:452:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     453:458:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):68:68 -> d
-    453:458:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    453:458:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     453:458:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     459:462:int androidx.core.content.ContextCompat.getColor(android.content.Context,int):529:529 -> d
     459:462:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):70 -> d
-    459:462:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    459:462:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     459:462:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     463:466:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):70:70 -> d
-    463:466:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
+    463:466:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
     463:466:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
-    467:469:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):69:69 -> d
-    467:469:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
-    467:469:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
-    470:473:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):71:71 -> d
-    470:473:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
-    470:473:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
-    474:476:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):88:88 -> d
-    474:476:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
-    474:476:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
-    477:479:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):89:89 -> d
-    477:479:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
-    477:479:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
-    480:491:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):94:94 -> d
-    480:491:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):103 -> d
-    480:491:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
+    467:471:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):69:69 -> d
+    467:471:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
+    467:471:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
+    472:478:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):72:72 -> d
+    472:478:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
+    472:478:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
+    479:484:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):73:73 -> d
+    479:484:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
+    479:484:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
+    485:487:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):74:74 -> d
+    485:487:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
+    485:487:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
+    488:491:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):75:75 -> d
+    488:491:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
+    488:491:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
+    492:495:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):77:77 -> d
+    492:495:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
+    492:495:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
+    496:498:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):95:95 -> d
+    496:498:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
+    496:498:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
+    499:501:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):96:96 -> d
+    499:501:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
+    499:501:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
+    502:513:void com.callrecorder.ui.calls.CallLogAdapter$VH.bind(com.callrecorder.ui.calls.CallLogEntry):101:101 -> d
+    502:513:void onBindViewHolder(com.callrecorder.ui.calls.CallLogAdapter$VH,int):110 -> d
+    502:513:void onBindViewHolder(androidx.recyclerview.widget.RecyclerView$ViewHolder,int):19 -> d
     0:4:com.callrecorder.ui.calls.CallLogAdapter$VH onCreateViewHolder(android.view.ViewGroup,int):0:0 -> e
     0:4:androidx.recyclerview.widget.RecyclerView$ViewHolder onCreateViewHolder(android.view.ViewGroup,int):19 -> e
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroid/view/ViewGroup;I)Lr0/n0;"}
-    5:16:com.callrecorder.ui.calls.CallLogAdapter$VH onCreateViewHolder(android.view.ViewGroup,int):99:99 -> e
+    5:16:com.callrecorder.ui.calls.CallLogAdapter$VH onCreateViewHolder(android.view.ViewGroup,int):106:106 -> e
     5:16:androidx.recyclerview.widget.RecyclerView$ViewHolder onCreateViewHolder(android.view.ViewGroup,int):19 -> e
     17:23:com.callrecorder.databinding.ItemCallLogBinding com.callrecorder.databinding.ItemCallLogBinding.inflate(android.view.LayoutInflater,android.view.ViewGroup,boolean):81:81 -> e
-    17:23:com.callrecorder.ui.calls.CallLogAdapter$VH onCreateViewHolder(android.view.ViewGroup,int):99 -> e
+    17:23:com.callrecorder.ui.calls.CallLogAdapter$VH onCreateViewHolder(android.view.ViewGroup,int):106 -> e
     17:23:androidx.recyclerview.widget.RecyclerView$ViewHolder onCreateViewHolder(android.view.ViewGroup,int):19 -> e
     24:35:com.callrecorder.databinding.ItemCallLogBinding com.callrecorder.databinding.ItemCallLogBinding.bind(android.view.View):95:95 -> e
     24:35:com.callrecorder.databinding.ItemCallLogBinding com.callrecorder.databinding.ItemCallLogBinding.inflate(android.view.LayoutInflater,android.view.ViewGroup,boolean):85 -> e
-    24:35:com.callrecorder.ui.calls.CallLogAdapter$VH onCreateViewHolder(android.view.ViewGroup,int):99 -> e
+    24:35:com.callrecorder.ui.calls.CallLogAdapter$VH onCreateViewHolder(android.view.ViewGroup,int):106 -> e
     24:35:androidx.recyclerview.widget.RecyclerView$ViewHolder onCreateViewHolder(android.view.ViewGroup,int):19 -> e
     36:47:com.callrecorder.databinding.ItemCallLogBinding com.callrecorder.databinding.ItemCallLogBinding.bind(android.view.View):101:101 -> e
     36:47:com.callrecorder.databinding.ItemCallLogBinding com.callrecorder.databinding.ItemCallLogBinding.inflate(android.view.LayoutInflater,android.view.ViewGroup,boolean):85 -> e
-    36:47:com.callrecorder.ui.calls.CallLogAdapter$VH onCreateViewHolder(android.view.ViewGroup,int):99 -> e
+    36:47:com.callrecorder.ui.calls.CallLogAdapter$VH onCreateViewHolder(android.view.ViewGroup,int):106 -> e
     36:47:androidx.recyclerview.widget.RecyclerView$ViewHolder onCreateViewHolder(android.view.ViewGroup,int):19 -> e
     48:59:com.callrecorder.databinding.ItemCallLogBinding com.callrecorder.databinding.ItemCallLogBinding.bind(android.view.View):107:107 -> e
     48:59:com.callrecorder.databinding.ItemCallLogBinding com.callrecorder.databinding.ItemCallLogBinding.inflate(android.view.LayoutInflater,android.view.ViewGroup,boolean):85 -> e
-    48:59:com.callrecorder.ui.calls.CallLogAdapter$VH onCreateViewHolder(android.view.ViewGroup,int):99 -> e
+    48:59:com.callrecorder.ui.calls.CallLogAdapter$VH onCreateViewHolder(android.view.ViewGroup,int):106 -> e
     48:59:androidx.recyclerview.widget.RecyclerView$ViewHolder onCreateViewHolder(android.view.ViewGroup,int):19 -> e
     60:71:com.callrecorder.databinding.ItemCallLogBinding com.callrecorder.databinding.ItemCallLogBinding.bind(android.view.View):113:113 -> e
     60:71:com.callrecorder.databinding.ItemCallLogBinding com.callrecorder.databinding.ItemCallLogBinding.inflate(android.view.LayoutInflater,android.view.ViewGroup,boolean):85 -> e
-    60:71:com.callrecorder.ui.calls.CallLogAdapter$VH onCreateViewHolder(android.view.ViewGroup,int):99 -> e
+    60:71:com.callrecorder.ui.calls.CallLogAdapter$VH onCreateViewHolder(android.view.ViewGroup,int):106 -> e
     60:71:androidx.recyclerview.widget.RecyclerView$ViewHolder onCreateViewHolder(android.view.ViewGroup,int):19 -> e
     72:83:com.callrecorder.databinding.ItemCallLogBinding com.callrecorder.databinding.ItemCallLogBinding.bind(android.view.View):119:119 -> e
     72:83:com.callrecorder.databinding.ItemCallLogBinding com.callrecorder.databinding.ItemCallLogBinding.inflate(android.view.LayoutInflater,android.view.ViewGroup,boolean):85 -> e
-    72:83:com.callrecorder.ui.calls.CallLogAdapter$VH onCreateViewHolder(android.view.ViewGroup,int):99 -> e
+    72:83:com.callrecorder.ui.calls.CallLogAdapter$VH onCreateViewHolder(android.view.ViewGroup,int):106 -> e
     72:83:androidx.recyclerview.widget.RecyclerView$ViewHolder onCreateViewHolder(android.view.ViewGroup,int):19 -> e
     84:95:com.callrecorder.databinding.ItemCallLogBinding com.callrecorder.databinding.ItemCallLogBinding.bind(android.view.View):125:125 -> e
     84:95:com.callrecorder.databinding.ItemCallLogBinding com.callrecorder.databinding.ItemCallLogBinding.inflate(android.view.LayoutInflater,android.view.ViewGroup,boolean):85 -> e
-    84:95:com.callrecorder.ui.calls.CallLogAdapter$VH onCreateViewHolder(android.view.ViewGroup,int):99 -> e
+    84:95:com.callrecorder.ui.calls.CallLogAdapter$VH onCreateViewHolder(android.view.ViewGroup,int):106 -> e
     84:95:androidx.recyclerview.widget.RecyclerView$ViewHolder onCreateViewHolder(android.view.ViewGroup,int):19 -> e
     96:107:com.callrecorder.databinding.ItemCallLogBinding com.callrecorder.databinding.ItemCallLogBinding.bind(android.view.View):131:131 -> e
     96:107:com.callrecorder.databinding.ItemCallLogBinding com.callrecorder.databinding.ItemCallLogBinding.inflate(android.view.LayoutInflater,android.view.ViewGroup,boolean):85 -> e
-    96:107:com.callrecorder.ui.calls.CallLogAdapter$VH onCreateViewHolder(android.view.ViewGroup,int):99 -> e
+    96:107:com.callrecorder.ui.calls.CallLogAdapter$VH onCreateViewHolder(android.view.ViewGroup,int):106 -> e
     96:107:androidx.recyclerview.widget.RecyclerView$ViewHolder onCreateViewHolder(android.view.ViewGroup,int):19 -> e
     108:119:com.callrecorder.databinding.ItemCallLogBinding com.callrecorder.databinding.ItemCallLogBinding.bind(android.view.View):137:137 -> e
     108:119:com.callrecorder.databinding.ItemCallLogBinding com.callrecorder.databinding.ItemCallLogBinding.inflate(android.view.LayoutInflater,android.view.ViewGroup,boolean):85 -> e
-    108:119:com.callrecorder.ui.calls.CallLogAdapter$VH onCreateViewHolder(android.view.ViewGroup,int):99 -> e
+    108:119:com.callrecorder.ui.calls.CallLogAdapter$VH onCreateViewHolder(android.view.ViewGroup,int):106 -> e
     108:119:androidx.recyclerview.widget.RecyclerView$ViewHolder onCreateViewHolder(android.view.ViewGroup,int):19 -> e
     120:128:com.callrecorder.databinding.ItemCallLogBinding com.callrecorder.databinding.ItemCallLogBinding.bind(android.view.View):143:143 -> e
     120:128:com.callrecorder.databinding.ItemCallLogBinding com.callrecorder.databinding.ItemCallLogBinding.inflate(android.view.LayoutInflater,android.view.ViewGroup,boolean):85 -> e
-    120:128:com.callrecorder.ui.calls.CallLogAdapter$VH onCreateViewHolder(android.view.ViewGroup,int):99 -> e
+    120:128:com.callrecorder.ui.calls.CallLogAdapter$VH onCreateViewHolder(android.view.ViewGroup,int):106 -> e
     120:128:androidx.recyclerview.widget.RecyclerView$ViewHolder onCreateViewHolder(android.view.ViewGroup,int):19 -> e
     129:137:com.callrecorder.databinding.ItemCallLogBinding com.callrecorder.databinding.ItemCallLogBinding.bind(android.view.View):148:148 -> e
     129:137:com.callrecorder.databinding.ItemCallLogBinding com.callrecorder.databinding.ItemCallLogBinding.inflate(android.view.LayoutInflater,android.view.ViewGroup,boolean):85 -> e
-    129:137:com.callrecorder.ui.calls.CallLogAdapter$VH onCreateViewHolder(android.view.ViewGroup,int):99 -> e
+    129:137:com.callrecorder.ui.calls.CallLogAdapter$VH onCreateViewHolder(android.view.ViewGroup,int):106 -> e
     129:137:androidx.recyclerview.widget.RecyclerView$ViewHolder onCreateViewHolder(android.view.ViewGroup,int):19 -> e
-    138:143:com.callrecorder.ui.calls.CallLogAdapter$VH onCreateViewHolder(android.view.ViewGroup,int):100:100 -> e
+    138:143:com.callrecorder.ui.calls.CallLogAdapter$VH onCreateViewHolder(android.view.ViewGroup,int):107:107 -> e
     138:143:androidx.recyclerview.widget.RecyclerView$ViewHolder onCreateViewHolder(android.view.ViewGroup,int):19 -> e
     144:151:com.callrecorder.databinding.ItemCallLogBinding com.callrecorder.databinding.ItemCallLogBinding.bind(android.view.View):151:151 -> e
     144:151:com.callrecorder.databinding.ItemCallLogBinding com.callrecorder.databinding.ItemCallLogBinding.inflate(android.view.LayoutInflater,android.view.ViewGroup,boolean):85 -> e
-    144:151:com.callrecorder.ui.calls.CallLogAdapter$VH onCreateViewHolder(android.view.ViewGroup,int):99 -> e
+    144:151:com.callrecorder.ui.calls.CallLogAdapter$VH onCreateViewHolder(android.view.ViewGroup,int):106 -> e
     144:151:androidx.recyclerview.widget.RecyclerView$ViewHolder onCreateViewHolder(android.view.ViewGroup,int):19 -> e
     152:163:com.callrecorder.databinding.ItemCallLogBinding com.callrecorder.databinding.ItemCallLogBinding.bind(android.view.View):152:152 -> e
     152:163:com.callrecorder.databinding.ItemCallLogBinding com.callrecorder.databinding.ItemCallLogBinding.inflate(android.view.LayoutInflater,android.view.ViewGroup,boolean):85 -> e
-    152:163:com.callrecorder.ui.calls.CallLogAdapter$VH onCreateViewHolder(android.view.ViewGroup,int):99 -> e
+    152:163:com.callrecorder.ui.calls.CallLogAdapter$VH onCreateViewHolder(android.view.ViewGroup,int):106 -> e
     152:163:androidx.recyclerview.widget.RecyclerView$ViewHolder onCreateViewHolder(android.view.ViewGroup,int):19 -> e
 com.callrecorder.ui.calls.CallLogAdapter$Companion$DIFF$1 -> J0.a:
 # {"id":"sourceFile","fileName":"CallLogAdapter.kt"}
@@ -104581,19 +104603,19 @@ com.callrecorder.ui.calls.CallLogAdapter$Companion$DIFF$1 -> J0.a:
     18:22:boolean kotlin.jvm.internal.Intrinsics.areEqual(java.lang.Object,java.lang.Object):169:169 -> a
     18:22:boolean com.callrecorder.ui.contacts.ContactAdapter$Companion$DIFF$1.areContentsTheSame(com.callrecorder.data.db.ContactEntity,com.callrecorder.data.db.ContactEntity):46 -> a
     18:22:boolean com.callrecorder.ui.contacts.ContactAdapter$Companion$DIFF$1.areContentsTheSame(java.lang.Object,java.lang.Object):44 -> a
-    23:26:boolean areContentsTheSame(java.lang.Object,java.lang.Object):117:117 -> a
+    23:26:boolean areContentsTheSame(java.lang.Object,java.lang.Object):124:124 -> a
     27:31:boolean kotlin.jvm.internal.Intrinsics.areEqual(java.lang.Object,java.lang.Object):169:169 -> a
-    27:31:boolean areContentsTheSame(com.callrecorder.ui.calls.CallLogEntry,com.callrecorder.ui.calls.CallLogEntry):119 -> a
-    27:31:boolean areContentsTheSame(java.lang.Object,java.lang.Object):117 -> a
+    27:31:boolean areContentsTheSame(com.callrecorder.ui.calls.CallLogEntry,com.callrecorder.ui.calls.CallLogEntry):126 -> a
+    27:31:boolean areContentsTheSame(java.lang.Object,java.lang.Object):124 -> a
     5:8:boolean com.callrecorder.ui.recordings.RecordingAdapter$Companion$DIFF$1.areItemsTheSame(java.lang.Object,java.lang.Object):54:54 -> b
     9:22:boolean com.callrecorder.ui.recordings.RecordingAdapter$Companion$DIFF$1.areItemsTheSame(com.callrecorder.data.db.RecordingEntity,com.callrecorder.data.db.RecordingEntity):55:55 -> b
     9:22:boolean com.callrecorder.ui.recordings.RecordingAdapter$Companion$DIFF$1.areItemsTheSame(java.lang.Object,java.lang.Object):54 -> b
     23:26:boolean com.callrecorder.ui.contacts.ContactAdapter$Companion$DIFF$1.areItemsTheSame(java.lang.Object,java.lang.Object):44:44 -> b
     27:40:boolean com.callrecorder.ui.contacts.ContactAdapter$Companion$DIFF$1.areItemsTheSame(com.callrecorder.data.db.ContactEntity,com.callrecorder.data.db.ContactEntity):45:45 -> b
     27:40:boolean com.callrecorder.ui.contacts.ContactAdapter$Companion$DIFF$1.areItemsTheSame(java.lang.Object,java.lang.Object):44 -> b
-    41:44:boolean areItemsTheSame(java.lang.Object,java.lang.Object):117:117 -> b
-    45:57:boolean areItemsTheSame(com.callrecorder.ui.calls.CallLogEntry,com.callrecorder.ui.calls.CallLogEntry):118:118 -> b
-    45:57:boolean areItemsTheSame(java.lang.Object,java.lang.Object):117 -> b
+    41:44:boolean areItemsTheSame(java.lang.Object,java.lang.Object):124:124 -> b
+    45:57:boolean areItemsTheSame(com.callrecorder.ui.calls.CallLogEntry,com.callrecorder.ui.calls.CallLogEntry):125:125 -> b
+    45:57:boolean areItemsTheSame(java.lang.Object,java.lang.Object):124 -> b
 com.callrecorder.ui.calls.CallLogAdapter$VH -> J0.b:
 # {"id":"sourceFile","fileName":"CallLogAdapter.kt"}
     com.callrecorder.databinding.ItemCallLogBinding b -> t
