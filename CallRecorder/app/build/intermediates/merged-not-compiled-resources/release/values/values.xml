@@ -2183,6 +2183,7 @@
     <string name="summary_collapsed_preference_list"><ns2:g id="current_items">%1$s</ns2:g>, <ns2:g id="added_items">%2$s</ns2:g></string>
     <string name="tab_calls">Calls</string>
     <string name="tab_contacts">Contacts</string>
+    <string name="tab_crm_logs">CRM</string>
     <string name="tab_dialer">Dialer</string>
     <string name="tab_recordings">Recordings</string>
     <string name="tab_settings">Settings</string>

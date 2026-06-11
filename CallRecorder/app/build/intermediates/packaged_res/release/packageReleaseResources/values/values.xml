@@ -21,6 +21,7 @@
     <string name="recording_in_progress">Recording call…</string>
     <string name="tab_calls">Calls</string>
     <string name="tab_contacts">Contacts</string>
+    <string name="tab_crm_logs">CRM</string>
     <string name="tab_dialer">Dialer</string>
     <string name="tab_recordings">Recordings</string>
     <string name="tab_settings">Settings</string>
