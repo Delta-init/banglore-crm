@@ -57,7 +57,12 @@ export async function syncOldBooks(opts: { write?: boolean; from?: string; invoi
 
   for (const inv of list) {
     try {
-      if (!Types.ObjectId.isValid(inv.invoiceId) || (inv.currency || "AED").toUpperCase() !== "AED") continue;
+      // Typed straight into finance (the user, 2026-11-29: counted for the salesperson, revenue only), not from the old
+      // books. One of those may be in rupees — Bangalore's own invoices are — and is counted as it is, never converted.
+      const typed = inv.source === "finance";
+      const currency = (inv.currency || "AED").toUpperCase();
+      if (!Types.ObjectId.isValid(inv.invoiceId) || !(currency === "AED" || (typed && currency === "INR"))) continue;
+      const toInr = currency === "INR" ? 1 : rate;
       const user = userOf.get(inv.salespersonEmail) ?? null;
       const all = inv.payments.map((p) => ({ financeId: p.id, amount: round2(p.amountMinor / 100), paidAt: dayStart(p.paidOn) })).filter((p) => p.amount > 0);
       const counted = all.filter((p) => p.paidAt >= since);
@@ -65,7 +70,7 @@ export async function syncOldBooks(opts: { write?: boolean; from?: string; invoi
       if (!user) out.notHere.push({ invoice: inv.invoiceNumber, salesperson: inv.salespersonName, email: inv.salespersonEmail, paidAed });
       else {
         out.kept++;
-        out.here.push({ invoice: inv.invoiceNumber, person: user.name, paidAed, paidInr: round2(paidAed * rate) });
+        out.here.push({ invoice: inv.invoiceNumber, person: user.name, paidAed, paidInr: round2(paidAed * toInr) });
       }
       if (!write) continue;
       const isVoid = inv.status === "void";
@@ -80,9 +85,9 @@ export async function syncOldBooks(opts: { write?: boolean; from?: string; invoi
             issueDate: inv.issueDate ? dayStart(inv.issueDate) : null, status: inv.status, balance: round2(inv.balanceMinor / 100),
             // In rupees, as every figure here; a void invoice counts nowhere.
             payments: isVoid ? [] : counted.map((p) => ({
-              financeId: p.financeId, amount: round2(p.amount * rate), aed: p.amount, paidAt: p.paidAt,
+              financeId: p.financeId, amount: round2(p.amount * toInr), aed: currency === "INR" ? 0 : p.amount, paidAt: p.paidAt,
               method: inv.payments.find((x) => x.id === p.financeId)?.method ?? "",
-              note: `Old books · ${inv.invoiceNumber} · AED ${p.amount} at 1 AED = ₹${rate}`, oldBooks: true,
+              note: `${typed ? "Recorded in finance" : "Old books"} · ${inv.invoiceNumber}${currency === "INR" ? "" : ` · AED ${p.amount} at 1 AED = ₹${rate}`}`, oldBooks: true,
             })),
             allPayments: all, paidInFullAt, syncedAt: new Date(),
           },
