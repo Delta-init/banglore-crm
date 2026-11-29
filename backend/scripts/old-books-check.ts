@@ -142,10 +142,19 @@ check("another payment counted once (₹2,500 more), a zero one never, run twice
 A.status = "void";
 await syncOldBooks();
 check("voided in finance: off the figures", (await closedBy([ids.Athira], "2026-11")) === 0 && (await svc.getOldBooks(...NOV)).count === 1, j([await closedBy([ids.Athira], "2026-11"), await svc.getOldBooks(...NOV)]));
+// Invoices typed straight into finance (2026-11-29): revenue for the salesperson — a rupee one as it is, a dirham one at the rate.
+const before = await closedBy([ids.Gopika], "2026-11");
+invoices.push({ ...inv("IN-00500", "Gopika", "Course", 20000, [["2026-11-20", 20000]]), currency: "INR", source: "finance" });
+invoices.push({ ...inv("IN-00501", "Gopika", "Course", 100, [["2026-11-21", 100]]), source: "finance" });
+invoices.push({ ...inv("DMDT-INR", "Gopika", "Course", 999, [["2026-11-22", 999]]), currency: "INR" });
+await syncOldBooks();
+const f = await OldBooksSale.findOne({ invoiceNumber: "IN-00500" }).lean();
+check("typed in finance, in rupees: kept as it is — ₹20,000, marked as recorded in finance", f?.payments.length === 1 && f?.payments[0]?.amount === 20000 && /^Recorded in finance · IN-00500$/.test(f?.payments[0]?.note ?? ""), j(f?.payments));
+check("typed in finance, in dirhams: at the rate (AED 100 → ₹2,500); an old-books one in rupees still isn't taken", (await closedBy([ids.Gopika], "2026-11")) === before + 20000 + 2500 && !(await OldBooksSale.exists({ invoiceNumber: "DMDT-INR" })), String(await closedBy([ids.Gopika], "2026-11")));
 away = true;
 let threw = false;
 try { await oldBooksTick(); } catch { threw = true; }
-check("finance away: the tick doesn't throw, what was kept stays", !threw && (await OldBooksSale.countDocuments()) === 3);
+check("finance away: the tick doesn't throw, what was kept stays", !threw && (await OldBooksSale.countDocuments()) === 5);
 
 console.log(`\n${checks - failures}/${checks} checks passed`);
 fin.stop(true);
