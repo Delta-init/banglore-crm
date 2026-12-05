@@ -482,6 +482,8 @@ export class StudentService {
     const course = student.course ? await Course.findById(student.course).lean() : null;
     const rep = student.assignedTo ? await User.findById(student.assignedTo).select("name email").lean() : null;
 
+    const team = await teamNameOfSale(student);
+
     return {
       externalId: String(student._id),
       source: "crm",
@@ -490,6 +492,8 @@ export class StudentService {
       // CRM sends it. Keep "banglore" here when code is copied across from
       // another CRM.
       crm: "banglore",
+      // The sale's team, for finance's team report (2026-12-05) — left out when it has none.
+      ...(team ? { team } : {}),
       // The academy, said outright (the user, 2026-10-10): every close here is
       // for the Bangalore academy — finance keeps it on the invoice and passes
       // it on to the LMS and CS Portal. The organization stays
@@ -1319,4 +1323,21 @@ export class StudentService {
     return { student: await this.populateStudent(id), message: `Corrected and sent to finance.${leadNote}` };
   }
 
+}
+
+/**
+ * The name of the team a sale belongs to, for finance's team report (the user, 2026-12-05: "team wise report in
+ * finance, for all CRMs"): the team kept on the sale at the close, else its lead's. "" when it has none — finance
+ * then shows it as this CRM's "no team". The Remote CRM sends the same field.
+ */
+export async function teamNameOfSale(student: { team?: unknown; leadId?: unknown }): Promise<string> {
+  const { Team } = await import("../models/Team.js");
+  let teamId = student.team;
+  if (!teamId && student.leadId) {
+    const { Lead } = await import("../models/Lead.js");
+    teamId = (await Lead.findById(student.leadId).select("team").lean<{ team?: unknown } | null>())?.team;
+  }
+  if (!teamId) return "";
+  const team = await Team.findById(teamId).select("name").lean<{ name?: string } | null>();
+  return String(team?.name ?? "").trim().slice(0, 80);
 }
