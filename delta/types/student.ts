@@ -136,7 +136,7 @@ export const ENROLMENT_PAYMENT_METHODS = [
   "cash", "bank_transfer", "cheque", "card",
   // The card machine at the desk (the owner, 2026-11-13) — beside Card, and treated as Card is.
   "pos",
-  "easebuzz_emi", "tabby", "tabby_dgo", "tamara", "tamara_ksa", "billexpro", // tamara_ksa: Tamara's Saudi account (2026-11-17); tabby_dgo: Tabby's DGO account (2026-11-18)
+  "easebuzz_emi", "tabby", "tabby_dgo", "tamara", "tamara_ksa", "miles_wallet", "billexpro", // tamara_ksa: Tamara's Saudi account (2026-11-17); tabby_dgo: Tabby's DGO account (2026-11-18)
   // Rupees into the INR account (the user, 2026-10-13) — finance's "INR Bank Account".
   "inr_bank_account",
   // Razorpay pays out in rupees (the owner, 2026-11-13) — treated as INR Transfer is.
@@ -162,6 +162,7 @@ export const PAYMENT_METHOD_LABELS: Record<EnrolmentPaymentMethod, string> = {
   tabby_dgo: "Tabby DGO",
   tamara: "Tamara",
   tamara_ksa: "Tamara KSA",
+  miles_wallet: "Miles Wallet", // 2026-12-08
   billexpro: "BillExPro",
   inr_bank_account: "INR Transfer",
   razorpay: "Razorpay",
