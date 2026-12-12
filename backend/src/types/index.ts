@@ -129,6 +129,8 @@ export interface JwtPayload {
   userId: string;
   email: string;
   roleId: string;
+  /** Set on an Impersonate token: the Super Admin who is viewing as this person (2026-12-12, for the activity log). */
+  impersonatedBy?: string;
 }
 
 export interface AuthenticatedRequest extends Request {
@@ -137,6 +139,8 @@ export interface AuthenticatedRequest extends Request {
     email: string;
     roleId: string;
     role?: IRole;
+    /** The Super Admin impersonating this person, when it is an Impersonate token — their doings aren't this person's. */
+    impersonatedBy?: string;
   };
 }
 

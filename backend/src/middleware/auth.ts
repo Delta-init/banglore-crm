@@ -44,6 +44,7 @@ export const authenticate = async (
       email: decoded.email,
       roleId: decoded.roleId,
       role,
+      ...(decoded.impersonatedBy ? { impersonatedBy: decoded.impersonatedBy } : {}),
     };
 
     next();

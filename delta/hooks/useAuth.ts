@@ -6,6 +6,7 @@ import api from "@/lib/axios";
 import { useAuthStore } from "@/lib/store/authStore";
 import type { LoginFormValues } from "@/lib/validations/authSchema";
 import type { ApiResponse, LoginResponse } from "@/types";
+import { flushActivityNow } from "@/hooks/useActivityTracker";
 
 export const useLogin = () => {
   const { setAuth } = useAuthStore();
@@ -41,6 +42,14 @@ export const useLogout = () => {
   const queryClient = useQueryClient();
 
   return () => {
+    // "Signed out" in the activity log, and the pages still queued, while the token is still here (2026-12-12). Not
+    // while impersonating — the server ignores it then too. Never holds up signing out.
+    if (!useAuthStore.getState().isImpersonating) {
+      flushActivityNow();
+      // The token read now: the request's interceptor runs after the tokens below are already gone.
+      const token = typeof window !== "undefined" ? localStorage.getItem("accessToken") : null;
+      if (token) void api.post("/auth/logout", undefined, { headers: { Authorization: `Bearer ${token}` } }).catch(() => undefined);
+    }
     // clearAuth();
     toast.success("Logged out successfully");
     if (typeof window !== "undefined") {

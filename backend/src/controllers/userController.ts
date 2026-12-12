@@ -109,7 +109,8 @@ export const impersonateUser = async (req: AuthenticatedRequest, res: Response, 
       : (target as any).role;
 
     // 2-hour token so the admin can browse comfortably before it expires
-    const accessToken = signAccessToken({ userId: (target as any)._id.toString(), email: (target as any).email, roleId });
+    // impersonatedBy: the activity log never counts what the admin does as this person's (2026-12-12).
+    const accessToken = signAccessToken({ userId: (target as any)._id.toString(), email: (target as any).email, roleId, impersonatedBy: req.user!.userId });
 
     sendSuccess(res, "Impersonation token generated", { accessToken, user: target });
   } catch (error) {

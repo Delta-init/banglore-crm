@@ -27,6 +27,7 @@ import {
   HandCoins,
   CalendarDays, MessageCircle,
   WalletCards,
+  ListTree,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useUiStore } from "@/lib/store/uiStore";
@@ -70,6 +71,8 @@ export const navItems: { href: string; label: string; icon: React.ElementType; p
   /* My Wallet, from the HRMS (2026-11-04): salary a day at a time, deductions and why, commission, what finance paid — everyone's own. */
   { href: "/wallet",    label: "My Wallet",          icon: WalletCards,     permModule: null },
   { href: "/roles",     label: "Roles & Permissions",icon: Shield,          permModule: "roles"     },
+  /* The activity log's Timeline (2026-12-12): "activity" is no role's module, so only a Super Admin passes hasPermission. */
+  { href: "/activity",  label: "Activity",           icon: ListTree,        permModule: "activity"  },
   { href: "/settings",  label: "Settings",           icon: Settings,        permModule: null        },
 ];
 
