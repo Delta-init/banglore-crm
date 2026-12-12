@@ -5,6 +5,10 @@ import { loginSchema, refreshTokenSchema, changePasswordSchema, preferencesSchem
 import { User } from "../models/User.js";
 import { sendSuccess, sendError } from "../utils/response.js";
 import axios from "axios";
+import { recordSign } from "../services/activityLogService.js";
+
+/** Where a sign-in came from, for the Timeline: the browser and the address. */
+const signFrom = (req: Request) => ({ device: String(req.headers["user-agent"] ?? ""), ip: req.ip });
 
 const authService = new AuthService();
 
@@ -17,6 +21,8 @@ export const login = async (req: Request, res: Response, next: NextFunction): Pr
     }
 
     const result = await authService.login(parsed.data);
+    // A line in the activity log, for the Super Admin's Timeline (2026-12-12).
+    recordSign(String((result.user as { _id?: unknown })._id ?? ""), "login", signFrom(req));
     sendSuccess(res, "Login successful", result, 200);
   } catch (error) {
     next(error);
@@ -99,6 +105,7 @@ export const ssoLogin = async (req: Request, res: Response, next: NextFunction):
     }
 
     const result = await authService.ssoLogin(admin);
+    recordSign(String((result.user as { _id?: unknown })._id ?? ""), "login", { ...signFrom(req), via: "Root portal" });
     sendSuccess(res, "SSO login successful", result, 200);
   } catch (error) {
     // The portal rejects a spent or expired token with a 401. Surface that as
@@ -162,6 +169,17 @@ export const updatePreferences = async (req: AuthenticatedRequest, res: Response
       currencyAt: user.currencyAt ?? null,
       applied: Boolean(updated),
     });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// POST /api/v1/auth/logout — the website signing out (2026-12-12). Tokens are not revoked here (they never were);
+// this only writes "Signed out" in the activity log. Not for someone impersonated: that is the admin leaving.
+export const logout = async (req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    if (!req.user?.impersonatedBy) recordSign(req.user!.userId, "logout", signFrom(req));
+    sendSuccess(res, "Signed out");
   } catch (error) {
     next(error);
   }

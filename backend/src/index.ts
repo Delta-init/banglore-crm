@@ -17,6 +17,7 @@ import { startBackupScheduler } from "./services/backupService.js";
 import { startFinanceHandoverWorker } from "./services/financeHandoverWorker.js";
 import { startLeadPaymentDecisionScheduler } from "./services/leadPaymentDecisions.js";
 import { startWhatsApp } from "./services/whatsapp/service.js";
+import { activityLog } from "./middleware/activityLog.js";
 
 // ─── Ensure upload directories exist ─────────────────────────────────────────
 mkdirSync(path.join(process.cwd(), "uploads", "recordings"), { recursive: true });
@@ -47,6 +48,8 @@ if (env.NODE_ENV === "development") {
 app.use("/recordings", express.static(path.join(process.cwd(), "uploads", "recordings")));
 
 // ─── API Routes ───────────────────────────────────────────────────────────────
+// Every save, delete, upload and export by a signed-in person, written once it is answered (2026-12-12).
+app.use(activityLog);
 app.use("/api/v1", routes);
 
 // ─── 404 & Error Handlers ─────────────────────────────────────────────────────

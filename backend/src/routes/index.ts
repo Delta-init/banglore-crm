@@ -22,6 +22,7 @@ import portalRoutes from "./portalRoutes.js";
 import whatsappRoutes from "./whatsappRoutes.js";
 import walletRoutes from "./walletRoutes.js";
 import rewardsRoutes from "./rewardsRoutes.js";
+import activityRoutes from "./activityRoutes.js";
 
 const router = Router();
 
@@ -52,6 +53,8 @@ router.use("/calls",    callRoutes);
 router.use("/whatsapp", whatsappRoutes);
 router.use("/wallet",   walletRoutes);    // My Wallet, from the HRMS (2026-11-04)
 router.use("/rewards",  rewardsRoutes);   // Gift rewards: target, shelf, the gift chosen (2026-11-04)
+// The activity log: pages and listening from the website, and the Super Admin's Timeline (2026-12-12).
+router.use("/activity", activityRoutes);
 router.use("/app",      appRoutes);       // CallRecorder auto-update
 router.use("/public",   publicRoutes);    // Public routes — no auth required
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   PhoneIncoming, PhoneOutgoing, PhoneMissed, Phone,
@@ -22,6 +22,7 @@ import {
 } from "@/hooks/useCalls";
 import { useAuthStore } from "@/lib/store/authStore";
 import { Lock } from "lucide-react";
+import { trackListen } from "@/hooks/useActivityTracker";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -127,6 +128,36 @@ function DetailSkeleton() {
         <Skeleton className="h-80 rounded-xl" />
       </div>
     </div>
+  );
+}
+
+/**
+ * The recording, with how long it was listened to sent to the activity log when it stops, ends, or the page goes
+ * (2026-12-12, as in the Draw CRM's player). One recording per call here, so always part 0.
+ */
+function RecordingAudio({ callId, src }: { callId: string; src: string }) {
+  const listen = useRef<{ since: number | null; seconds: number; started: Date | null }>({ since: null, seconds: 0, started: null });
+  const stopListening = () => {
+    const l = listen.current;
+    if (l.since) { l.seconds += (Date.now() - l.since) / 1000; l.since = null; }
+  };
+  const report = () => {
+    stopListening();
+    const l = listen.current;
+    if (l.started && l.seconds >= 1) trackListen(callId, 0, l.seconds, l.started);
+    listen.current = { since: null, seconds: 0, started: null };
+  };
+  useEffect(() => report, [callId]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <audio
+      controls
+      src={src}
+      className="w-full h-10 rounded-lg"
+      onPlay={() => { listen.current.since = Date.now(); if (!listen.current.started) listen.current.started = new Date(); }}
+      onPause={stopListening}
+      onEnded={report}
+      onError={() => toast.error("Recording unavailable")}
+    />
   );
 }
 
@@ -305,12 +336,7 @@ export default function CallDetailPage({ params }: { params: { callId: string } 
               <CardContent className="px-4 pb-4">
                 {call.recordingUrl ? (
                   canAccessRecordings ? (
-                    <audio
-                      controls
-                      src={call.recordingUrl}
-                      className="w-full h-10 rounded-lg"
-                      onError={() => toast.error("Recording unavailable")}
-                    />
+                    <RecordingAudio callId={call._id} src={call.recordingUrl} />
                   ) : (
                     <div className="flex items-center gap-3 py-4 text-muted-foreground rounded-lg border border-border bg-muted/30 px-4">
                       <Lock className="h-5 w-5 shrink-0 text-amber-500" />
