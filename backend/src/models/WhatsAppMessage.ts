@@ -27,6 +27,13 @@ export interface IWhatsAppMessage {
   lead: Types.ObjectId | null;
   read: boolean;
   media: { type: string; mime: string; fileName: string; file: string; size: number } | null;
+  /**
+   * A reply to an earlier message (2026-12-13, as in the Remote CRM): which one, by WhatsApp's id for it, what it said,
+   * and whether it was ours — ours sent as a quote from the CRM, or theirs (or ours from the phone) quoting one on WhatsApp.
+   */
+  quote?: { id: string; body: string; fromMe: boolean } | null;
+  /** Sent by a person from another chat's message (Forward, 2026-12-13). */
+  forwarded?: boolean;
   at: Date;
   createdAt: Date;
 }
@@ -57,6 +64,8 @@ const whatsAppMessageSchema = new Schema<IWhatsAppMessage>(
       }, { _id: false }),
       default: null,
     },
+    quote: { type: new Schema({ id: String, body: String, fromMe: Boolean }, { _id: false }), default: null },
+    forwarded: { type: Boolean, default: false },
     at: { type: Date, required: true },
   },
   { timestamps: { createdAt: true, updatedAt: false }, versionKey: false, collection: "whatsapp_messages" },

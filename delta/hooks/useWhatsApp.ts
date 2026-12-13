@@ -11,7 +11,13 @@ import api from "@/lib/axios";
 export type WAStatus = "disconnected" | "connecting" | "qr_ready" | "connected";
 
 export interface WAMedia { type: string; mime: string; fileName: string; size: number; url: string }
-export interface WAMessage { id: string; direction: "in" | "out"; body: string; at: string; senderName: string; sentByName: string; media: WAMedia | null }
+export interface WAMessage {
+  id: string; direction: "in" | "out"; body: string; at: string; senderName: string; sentByName: string; media: WAMedia | null;
+  /** A reply (2026-12-13): the message it answers — its words, and whether it was ours. */
+  quote?: { body: string; fromMe: boolean } | null;
+  /** Sent by a person: forwarded from another chat (2026-12-13). */
+  forwarded?: boolean;
+}
 export interface WALead { id: string; name: string; status: string; owner: string }
 export interface WAChat {
   chat: string; phone: string; name: string; whatsappName: string; lead: WALead | null;
@@ -104,21 +110,35 @@ export function useWhatsAppSend() {
   const refresh = useRefresh();
   return {
     text: useMutation({
-      mutationFn: async (v: { chat: string; text: string }) => data<{ chat: string }>(await api.post("/whatsapp/send", v)),
+      // replyTo: the message (its id here) this one replies to — sent as a quote (2026-12-13).
+      mutationFn: async (v: { chat: string; text: string; replyTo?: string }) => data<{ chat: string }>(await api.post("/whatsapp/send", v)),
       onSuccess: refresh,
     }),
     file: useMutation({
-      mutationFn: async (v: { chat: string; file: File; caption: string; voice?: boolean }) => {
+      mutationFn: async (v: { chat: string; file: File; caption: string; voice?: boolean; replyTo?: string }) => {
         const form = new FormData();
         form.append("chat", v.chat);
         form.append("caption", v.caption);
         form.append("file", v.file);
         if (v.voice) form.append("voice", "1");
+        if (v.replyTo) form.append("replyTo", v.replyTo);
         return data<{ chat: string }>(await api.post("/whatsapp/send-file", form, { headers: { "Content-Type": "multipart/form-data" } }));
       },
       onSuccess: refresh,
     }),
   };
+}
+
+export interface WAForwardResult { chat: string; ok: boolean; error?: string; sentTo?: string }
+
+/** A message sent again from your own WhatsApp to up to 10 of your chats (or numbers) (2026-12-13). */
+export function useWhatsAppForward() {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: async (v: { messageId: string; chats: string[] }) =>
+      data<{ results: WAForwardResult[] }>(await api.post("/whatsapp/forward", v)),
+    onSuccess: refresh,
+  });
 }
 
 export function useWhatsAppChatActions() {

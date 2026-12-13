@@ -1,5 +1,5 @@
 import { existsSync, readdirSync } from "node:fs";
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { extname, join, resolve } from "node:path";
 import { randomUUID } from "node:crypto";
 import pino from "pino";
@@ -114,6 +114,14 @@ function bodyOf(m: proto.IMessage): string {
   return "";
 }
 
+/** The message this one replies to (a quote over it on WhatsApp), if it is a reply: WhatsApp's id for it and its words (2026-12-13). */
+function quoteOf(m: proto.IMessage): { id: string; body: string } | null {
+  const ctx = (m.extendedTextMessage ?? m.imageMessage ?? m.videoMessage ?? m.audioMessage ?? m.documentMessage ?? m.stickerMessage)?.contextInfo;
+  if (!ctx?.stanzaId) return null;
+  const quoted = ctx.quotedMessage ? normalizeMessageContent(ctx.quotedMessage) : undefined;
+  return { id: ctx.stanzaId, body: quoted ? bodyOf(quoted).trim().slice(0, 300) : "" };
+}
+
 function mediaOf(m: proto.IMessage): { type: string; mime: string; fileName: string } | null {
   if (m.imageMessage) return { type: "image", mime: m.imageMessage.mimetype || "image/jpeg", fileName: "" };
   if (m.videoMessage) return { type: "video", mime: m.videoMessage.mimetype || "video/mp4", fileName: "" };
@@ -184,10 +192,16 @@ export async function receive(owner: Owner, sock: WASocket, msg: WAMessage): Pro
   }
   const fromMe = !!msg.key.fromMe;
   const ts = Number(msg.messageTimestamp ?? 0);
+  // A reply on WhatsApp (2026-12-13): the message it quotes, as kept here when it is (whose it was, and its words if
+  // WhatsApp left them out).
+  const q = quoteOf(content);
+  const quotedHere = q ? await WhatsAppMessage.findOne({ owner: new Types.ObjectId(owner.id), messageId: q.id }).select("direction body").lean<{ direction: string; body?: string } | null>() : null;
+  const quote = q ? { id: q.id, body: q.body || (quotedHere?.body ?? "").slice(0, 300), fromMe: quotedHere ? quotedHere.direction === "out" : false } : null;
   const kept = await store({
     owner: new Types.ObjectId(owner.id), ownerName: owner.name,
     chat: phone || jid, phone, key, jid,
     direction: fromMe ? "out" : "in",
+    ...(quote ? { quote } : {}),
     body: body || LABEL[media!.type] || "File",
     messageId: msg.key.id ?? "",
     senderName: fromMe ? "From their phone" : msg.pushName || phone || "",
@@ -333,8 +347,24 @@ function connected(userId: string): WASocket {
   return s.sock;
 }
 
+/**
+ * How a message goes (2026-12-13, as in the Remote CRM): `replyTo`, the message it quotes — WhatsApp's id for it, its
+ * chat's address, whether ours, its words; `forwarded`, sent on from another chat.
+ */
+export type SendOpts = {
+  replyTo?: { id: string; jid: string; fromMe: boolean; body: string };
+  forwarded?: boolean;
+};
+
+/** What WhatsApp needs to show a message as a reply to another (a quote over it). */
+function quotedFor(opts: SendOpts, jid: string): { quoted: WAMessage } | undefined {
+  const r = opts.replyTo;
+  if (!r?.id) return undefined;
+  return { quoted: { key: { remoteJid: r.jid || jid, fromMe: r.fromMe, id: r.id }, message: { conversation: r.body || " " } } as WAMessage };
+}
+
 async function keepSent(owner: Owner, to: { jid: string; phone: string }, chat: string, sentId: string, body: string,
-  media: { type: string; mime: string; fileName: string; file: string; size: number } | null) {
+  media: { type: string; mime: string; fileName: string; file: string; size: number } | null, opts: SendOpts = {}) {
   const phone = to.phone;
   const key = phone ? phoneKey(phone) : "";
   return store({
@@ -344,15 +374,17 @@ async function keepSent(owner: Owner, to: { jid: string; phone: string }, chat: 
     senderName: owner.name, sentBy: new Types.ObjectId(owner.id), sentByName: owner.name,
     lead: (await leadsByKey()).get(key || chat) ?? null,
     read: true, media, at: new Date(),
+    ...(opts.forwarded ? { forwarded: true } : {}),
+    ...(opts.replyTo?.id ? { quote: { id: opts.replyTo.id, body: opts.replyTo.body.slice(0, 300), fromMe: opts.replyTo.fromMe } } : {}),
   });
 }
 
-export async function sendText(userId: string, chat: string, text: string) {
+export async function sendText(userId: string, chat: string, text: string, opts: SendOpts = {}) {
   const sock = connected(userId);
   const owner = await ownerOf(userId);
   const to = await target(sock, chat);
-  const sent = await sock.sendMessage(to.jid, { text });
-  return keepSent(owner, to, chat, sent?.key?.id ?? "", text, null);
+  const sent = await sock.sendMessage(to.jid, { text }, quotedFor(opts, to.jid));
+  return keepSent(owner, to, chat, sent?.key?.id ?? "", text, null, opts);
 }
 
 /**
@@ -360,7 +392,7 @@ export async function sendText(userId: string, chat: string, text: string) {
  * voice note (the blue microphone on the phone): Opus in Ogg, re-wrapped from the browser's WebM when it has to be
  * (voice.ts). A recording that can't be one (an older Safari's MP4) goes as plain audio.
  */
-export async function sendFile(userId: string, chat: string, buffer: Buffer, mime: string, fileName: string, caption: string, voice = false) {
+export async function sendFile(userId: string, chat: string, buffer: Buffer, mime: string, fileName: string, caption: string, voice = false, opts: SendOpts = {}) {
   if (buffer.length > MAX_MEDIA_BYTES) throw new WhatsAppError("Files up to 25 MB");
   const sock = connected(userId);
   const owner = await ownerOf(userId);
@@ -368,16 +400,36 @@ export async function sendFile(userId: string, chat: string, buffer: Buffer, mim
   if (voice) {
     const note = await asVoiceNote(buffer, mime).catch(() => { throw new WhatsAppError("That recording could not be sent as a voice note — record it again"); });
     if (note) {
-      const sent = await sock.sendMessage(to.jid, { audio: note, mimetype: VOICE_MIME, ptt: true });
+      const sent = await sock.sendMessage(to.jid, { audio: note, mimetype: VOICE_MIME, ptt: true }, quotedFor(opts, to.jid));
       const saved = await saveMedia(owner.id, note, "audio/ogg", "");
-      return keepSent(owner, to, chat, sent?.key?.id ?? "", LABEL.ptt!, { type: "audio", mime: "audio/ogg", fileName: "", file: saved.file, size: saved.size });
+      return keepSent(owner, to, chat, sent?.key?.id ?? "", LABEL.ptt!, { type: "audio", mime: "audio/ogg", fileName: "", file: saved.file, size: saved.size }, opts);
     }
   }
   const type = mime.startsWith("image/") ? "image" : mime.startsWith("video/") ? "video" : mime.startsWith("audio/") ? "audio" : "document";
   const content = type === "image" ? { image: buffer, caption } : type === "video" ? { video: buffer, caption }
     : type === "audio" ? { audio: buffer, mimetype: mime, ptt: false } : { document: buffer, mimetype: mime, fileName, caption };
-  const sent = await sock.sendMessage(to.jid, content);
+  const sent = await sock.sendMessage(to.jid, content, quotedFor(opts, to.jid));
   const saved = await saveMedia(owner.id, buffer, mime, fileName);
   return keepSent(owner, to, chat, sent?.key?.id ?? "", caption || (type === "document" ? `📄 ${fileName || "Document"}` : LABEL[type]!),
-    { type, mime, fileName, file: saved.file, size: saved.size });
+    { type, mime, fileName, file: saved.file, size: saved.size }, opts);
+}
+
+/**
+ * A kept message sent again from your own WhatsApp to another chat (Forward, 2026-12-13, as in the Remote CRM): its
+ * words, or its file with the caption it had — a voice note as a voice note.
+ */
+export async function forwardMessage(userId: string, source: Pick<IWhatsAppMessage, "body" | "media">, chat: string) {
+  const media = source.media;
+  if (!media) {
+    const text = String(source.body ?? "").trim();
+    if (!text) throw new WhatsAppError("There is nothing in that message to forward");
+    return sendText(userId, chat, text, { forwarded: true });
+  }
+  if (!media.file || !existsSync(mediaPath(media.file))) throw new WhatsAppError("That file is no longer kept here, so it can't be forwarded");
+  const buffer = await readFile(mediaPath(media.file));
+  const body = String(source.body ?? "").trim();
+  const voice = media.type === "audio" && body === LABEL.ptt;
+  // The words that went with it — not the label the CRM gave a file with none ("📷 Photo", "📄 name").
+  const caption = voice || body === LABEL[media.type] || body.startsWith("📄 ") ? "" : body;
+  return sendFile(userId, chat, buffer, media.mime || "application/octet-stream", media.fileName || "file", caption, voice, { forwarded: true });
 }

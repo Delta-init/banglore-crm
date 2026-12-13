@@ -14,7 +14,8 @@ import { LeadService } from "../services/leadService.js";
 import { phoneKey, phoneKeys } from "../services/whatsapp/leads.js";
 import { canWhatsApp, leadScope, readableOwners, type Viewer } from "../services/whatsapp/access.js";
 import {
-  connect, disconnect, forgetLeads, intlNumbers, leadsByKey, mediaPath, sendFile, sendText, status, whatsappEnabled, WhatsAppError,
+  connect, disconnect, forgetLeads, forwardMessage, intlNumbers, leadsByKey, mediaPath, sendFile, sendText, status, toIntl, whatsappEnabled,
+  WhatsAppError, type SendOpts,
 } from "../services/whatsapp/service.js";
 import type { AuthenticatedRequest } from "../types/index.js";
 import { sendError, sendSuccess } from "../utils/response.js";
@@ -97,7 +98,8 @@ router.get("/media", async (req, res, next) => {
 });
 
 type MessageDoc = { _id: Types.ObjectId; direction: string; body?: string; at: Date; senderName?: string; sentByName?: string;
-  media?: { type: string; mime: string; fileName: string; size: number; file: string } | null };
+  media?: { type: string; mime: string; fileName: string; size: number; file: string } | null;
+  quote?: { id?: string; body?: string; fromMe?: boolean } | null; forwarded?: boolean };
 const shape = (m: MessageDoc, viewerId: string) => ({
   id: String(m._id),
   direction: m.direction,
@@ -106,6 +108,9 @@ const shape = (m: MessageDoc, viewerId: string) => ({
   senderName: m.senderName ?? "",
   sentByName: m.sentByName ?? "",
   media: m.media ? { type: m.media.type, mime: m.media.mime, fileName: m.media.fileName, size: m.media.size, url: m.media.file ? mediaUrl(String(m._id), viewerId) : "" } : null,
+  // A reply: the words of the message it quotes, and whether that one was ours; sent on from another chat (2026-12-13).
+  quote: m.quote ? { body: m.quote.body ?? "", fromMe: m.quote.fromMe === true } : null,
+  forwarded: m.forwarded === true,
 });
 
 async function leadsBrief(ids: unknown[]) {
@@ -263,25 +268,77 @@ router.post("/read", checkPermission("whatsapp", "view"), async (req: Authentica
   } catch (err) { next(err); }
 });
 
-/** POST /whatsapp/send { chat, text } — from your own WhatsApp; chat is the number (or a chat's address). */
+/**
+ * A reply's `replyTo` (2026-12-13, as in the Remote CRM): the id of a message here in the same chat of the sender's own
+ * WhatsApp, one WhatsApp knows (it has its id) — as the quote to send with. {} when there is none; null when it is
+ * refused (answered 400 here).
+ */
+async function replyTarget(req: AuthenticatedRequest, res: Response, owner: string, chat: string): Promise<SendOpts | null> {
+  const id = str(req.body?.replyTo, 40);
+  if (!id) return {};
+  const to = chat.includes("@") ? chat : toIntl(chat);
+  const q = isId(id) && isId(owner)
+    ? await WhatsAppMessage.findOne({ _id: new Types.ObjectId(id), owner: new Types.ObjectId(owner), chat: to, messageId: { $gt: "" } })
+      .select("messageId jid direction body").lean<{ messageId: string; jid?: string; direction: string; body?: string } | null>()
+    : null;
+  if (!q) { sendError(res, "That message can't be replied to — it isn't in this chat", 400); return null; }
+  return { replyTo: { id: q.messageId, jid: q.jid ?? "", fromMe: q.direction === "out", body: q.body ?? "" } };
+}
+
+/** POST /whatsapp/send { chat, text, replyTo? } — from your own WhatsApp; chat is the number (or a chat's address). replyTo: a reply to that message. */
 router.post("/send", checkPermission("whatsapp", "create"), async (req: AuthenticatedRequest, res, next) => {
   try {
     const chat = str(req.body?.chat, 120), text = String(req.body?.text ?? "").trim().slice(0, 4000);
     if (!chat || !text) { sendError(res, "chat and text are required", 400); return; }
-    const saved = await sendText(req.user!.userId, chat, text);
+    const opts = await replyTarget(req, res, req.user!.userId, chat);
+    if (!opts) return;
+    const saved = await sendText(req.user!.userId, chat, text, opts);
     sendSuccess(res, "Sent", { chat: saved?.chat ?? chat });
   } catch (err) { fail(res, next, err); }
 });
 
-/** POST /whatsapp/send-file (form: chat, caption, file, voice?) — a photo, video, audio or document, up to 25 MB; voice=1: a voice note. */
+/** POST /whatsapp/send-file (form: chat, caption, file, voice?, replyTo?) — a photo, video, audio or document, up to 25 MB; voice=1: a voice note. */
 router.post("/send-file", checkPermission("whatsapp", "create"), upload.single("file"), async (req: AuthenticatedRequest, res, next) => {
   try {
     const file = (req as AuthenticatedRequest & { file?: Express.Multer.File }).file;
     const chat = str(req.body?.chat, 120), caption = String(req.body?.caption ?? "").trim().slice(0, 1000);
     const voice = String(req.body?.voice ?? "") === "1";
     if (!chat || !file) { sendError(res, "chat and file are required", 400); return; }
-    const saved = await sendFile(req.user!.userId, chat, file.buffer, file.mimetype || "application/octet-stream", file.originalname || "file", voice ? "" : caption, voice);
+    const opts = await replyTarget(req, res, req.user!.userId, chat);
+    if (!opts) return;
+    const saved = await sendFile(req.user!.userId, chat, file.buffer, file.mimetype || "application/octet-stream", file.originalname || "file", voice ? "" : caption, voice, opts);
     sendSuccess(res, "Sent", { chat: saved?.chat ?? chat });
+  } catch (err) { fail(res, next, err); }
+});
+
+/**
+ * POST /whatsapp/forward { messageId, chats: string[] } — a message you may read, sent again from your own WhatsApp to
+ * up to 10 chats (or numbers) (2026-12-13, as in the Remote CRM). Each chat's answer on its own: one that fails does
+ * not stop the rest.
+ */
+router.post("/forward", checkPermission("whatsapp", "create"), async (req: AuthenticatedRequest, res, next) => {
+  try {
+    const messageId = str(req.body?.messageId, 40);
+    const chats = [...new Set((Array.isArray(req.body?.chats) ? req.body.chats : []).map((c: unknown) => str(c, 120)).filter(Boolean))] as string[];
+    if (!isId(messageId) || !chats.length) { sendError(res, "messageId and at least one chat are required", 400); return; }
+    if (chats.length > 10) { sendError(res, "Forward to up to 10 chats at a time", 400); return; }
+    const source = await WhatsAppMessage.findById(messageId).select("owner body media").lean();
+    if (!source) { sendError(res, "Message not found", 404); return; }
+    const owners = await readableOwners(viewer(req));
+    if (owners && !owners.has(String(source.owner))) { sendError(res, "Message not found", 404); return; }
+    const results: Array<{ chat: string; ok: boolean; error?: string; sentTo?: string }> = [];
+    for (const chat of chats) {
+      try {
+        const kept = await forwardMessage(req.user!.userId, source, chat);
+        results.push({ chat, ok: true, sentTo: kept?.chat ?? chat });
+      } catch (err) {
+        if (!(err instanceof WhatsAppError)) throw err;
+        results.push({ chat, ok: false, error: err.message });
+      }
+    }
+    const sent = results.filter((r) => r.ok).length;
+    if (!sent) { sendError(res, results[0]?.error ?? "Not forwarded", 400); return; }
+    sendSuccess(res, `Forwarded to ${sent} chat${sent === 1 ? "" : "s"}`, { results });
   } catch (err) { fail(res, next, err); }
 });
 

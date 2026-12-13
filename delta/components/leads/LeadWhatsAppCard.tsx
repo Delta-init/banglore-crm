@@ -8,7 +8,8 @@ import { ResponsiveDialog, ResponsiveDialogContent, ResponsiveDialogHeader, Resp
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/lib/toast";
 import { Composer, Thread, WA_GREEN } from "@/components/whatsapp/waUi";
-import { errMsg, useLeadWhatsApp, useWhatsAppSend } from "@/hooks/useWhatsApp";
+import { ForwardDialog } from "@/components/whatsapp/ForwardDialog";
+import { errMsg, useLeadWhatsApp, useWhatsAppSend, useWhatsAppStatus, type WAMessage } from "@/hooks/useWhatsApp";
 
 /**
  * The lead page's WhatsApp (2026-10-27, as CS Portal's student card): their chats you may read — yours, and for
@@ -23,6 +24,12 @@ export function LeadWhatsAppCard({ leadId, popup }: {
   const { data, isLoading } = useLeadWhatsApp(popup && !popup.open ? "" : leadId);
   const send = useWhatsAppSend();
   const [number, setNumber] = useState("");
+  // On each message of your own chat with them, as on the WhatsApp page (2026-12-13): reply, and forward when your
+  // WhatsApp is linked.
+  const shown = !popup || popup.open;
+  const { data: st } = useWhatsAppStatus(shown);
+  const [forwarding, setForwarding] = useState<WAMessage | null>(null);
+  const [replying, setReplying] = useState<WAMessage | null>(null);
   useEffect(() => { if (!number && data?.numbers?.length) setNumber(data.numbers[0]!); }, [data?.numbers, number]);
   if (!data && !popup) return null;
   const threads = data?.threads ?? [];
@@ -30,11 +37,17 @@ export function LeadWhatsAppCard({ leadId, popup }: {
   const others = threads.filter((t) => t.ownerId !== data?.me);
   if (!popup && !threads.length && !data?.canLink) return null;   // nothing to read, and not someone who could write
 
+  // A reply goes as a quote of the message picked; the bar closes once it is sent.
+  const replyTo = replying?.id;
   const sendText = async (text: string) => {
-    try { await send.text.mutateAsync({ chat: number, text }); } catch (e) { toast.error(errMsg(e, "Not sent")); throw e; }
+    try { await send.text.mutateAsync({ chat: number, text, ...(replyTo ? { replyTo } : {}) }); setReplying(null); } catch (e) { toast.error(errMsg(e, "Not sent")); throw e; }
   };
   const sendFile = async (file: File, caption: string, voice = false) => {
-    try { await send.file.mutateAsync({ chat: number, file, caption, voice }); } catch (e) { toast.error(errMsg(e, "Not sent")); throw e; }
+    try { await send.file.mutateAsync({ chat: number, file, caption, voice, ...(replyTo ? { replyTo } : {}) }); setReplying(null); } catch (e) { toast.error(errMsg(e, "Not sent")); throw e; }
+  };
+  const myActions = {
+    onReply: data?.canSend ? setReplying : undefined,
+    onForward: st?.me?.status === "connected" ? setForwarding : undefined,
   };
   const myMessages = mine.flatMap((t) => t.messages).sort((a, b) => String(a.at).localeCompare(String(b.at)));
 
@@ -42,7 +55,7 @@ export function LeadWhatsAppCard({ leadId, popup }: {
     <>
       {data.canLink && (
         <>
-          <Thread messages={myMessages} className={large ? "h-[42dvh] md:h-[55vh]" : "max-h-96 min-h-32"} empty={data.linked ? "No messages with them yet" : "Your WhatsApp is not linked"} />
+          <Thread messages={myMessages} className={large ? "h-[42dvh] md:h-[55vh]" : "max-h-96 min-h-32"} empty={data.linked ? "No messages with them yet" : "Your WhatsApp is not linked"} {...myActions} />
           {data.canSend && data.numbers.length > 0 && (
             <>
               {data.numbers.length > 1 && (
@@ -54,7 +67,8 @@ export function LeadWhatsAppCard({ leadId, popup }: {
                   </Select>
                 </div>
               )}
-              <Composer onSendText={sendText} onSendFile={sendFile} placeholder={`Message +${number}`} />
+              <Composer onSendText={sendText} onSendFile={sendFile} placeholder={`Message +${number}`}
+                replying={replying} onCancelReply={() => setReplying(null)} />
             </>
           )}
           {data.canSend && data.numbers.length === 0 && <p className="border-t p-3 text-center text-xs text-muted-foreground">No phone number on their record</p>}
@@ -78,6 +92,7 @@ export function LeadWhatsAppCard({ leadId, popup }: {
     const empty = !!data && !(data.threads?.length) && !data.canLink;
     return (
       // On a phone a drawer from the bottom, the message box at its foot; on a computer a big window.
+      <>
       <ResponsiveDialog open={popup.open} onOpenChange={popup.onOpenChange}>
         <ResponsiveDialogContent desktopClassName="flex max-h-[92vh] max-w-3xl flex-col gap-0 overflow-hidden p-0">
           <ResponsiveDialogHeader className="border-b px-4 py-3 pr-12">
@@ -92,6 +107,8 @@ export function LeadWhatsAppCard({ leadId, popup }: {
           </div>
         </ResponsiveDialogContent>
       </ResponsiveDialog>
+      <ForwardDialog message={forwarding} myId={st?.me?.id ?? ""} onClose={() => setForwarding(null)} />
+      </>
     );
   }
 
@@ -106,6 +123,7 @@ export function LeadWhatsAppCard({ leadId, popup }: {
       <CardContent className="p-0">
         {body(false)}
       </CardContent>
+      <ForwardDialog message={forwarding} myId={st?.me?.id ?? ""} onClose={() => setForwarding(null)} />
     </Card>
   );
 }
