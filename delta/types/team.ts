@@ -60,6 +60,7 @@ export interface TeamMemberStat {
   repeated: number;
   callback: number;
   cnc: number;
+  language_barrier?: number; // 2026-12-14
   totalPayments: number;
 }
 
@@ -82,6 +83,7 @@ export interface TeamMemberRanking {
   repeated: number;
   callback: number;
   cnc: number;
+  language_barrier?: number; // 2026-12-14
   totalPayments: number;
   closureRate: number;
 }
@@ -100,6 +102,7 @@ export interface TeamDashboard {
     repeated: number;
     callback: number;
     cnc: number;
+    language_barrier?: number; // 2026-12-14
     unassigned: number;
   };
   memberRankings: TeamMemberRanking[];

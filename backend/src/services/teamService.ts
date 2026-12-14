@@ -440,6 +440,7 @@ export class TeamService {
     const STATUS_KEYS = [
       "assigned", "pending_response", "followup", "closed", "lost",
       "not_connected", "mia", "repeated", "callback", "cnc",
+      "language_barrier", // 2026-12-14: closed out like lost / mia / cnc
     ] as const;
     const statusSums = STATUS_KEYS.reduce<Record<string, unknown>>((acc, s) => {
       acc[s] = { $sum: { $cond: [{ $eq: ["$status", s] }, 1, 0] } };
@@ -469,6 +470,7 @@ export class TeamService {
         repeated:         s?.repeated ?? 0,
         callback:         s?.callback ?? 0,
         cnc:              s?.cnc ?? 0,
+        language_barrier: s?.language_barrier ?? 0, // 2026-12-14
         totalPayments:    s?.totalPayments ?? 0,
       };
     });

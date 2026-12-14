@@ -236,7 +236,7 @@ export interface ICourse extends Document {
 }
 
 // ─── Lead ──────────────────────────────────────────────────────────────────────
-export type LeadStatus = "new" | "assigned" | "pending_response" | "followup" | "closed" | "lost" | "not_connected" | "mia" | "repeated" | "callback" | "cnc" | "booking" | "partialbooking";
+export type LeadStatus = "new" | "assigned" | "pending_response" | "followup" | "closed" | "lost" | "not_connected" | "mia" | "repeated" | "callback" | "cnc" | "booking" | "partialbooking" | "language_barrier";
 
 export type InitialLeadResponse = "very_interested" | "not_interested" | "let_me_think";
 export type PrimaryConcern      = "risk" | "price" | "time" | "trust" | "exact_concern";
@@ -396,6 +396,8 @@ export interface LeadStats {
   repeated: number;
   callback: number;
   cnc: number;
+  /** 2026-12-14: closed out — no shared language with the lead. */
+  language_barrier: number;
 }
 
 // ─── Enrolment (the close) ────────────────────────────────────────────────────

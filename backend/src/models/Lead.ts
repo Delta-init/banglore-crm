@@ -201,7 +201,8 @@ const leadSchema = new Schema<ILead>(
     },
     status: {
       type: String,
-      enum: ["new", "assigned", "pending_response", "followup", "closed", "lost", "not_connected", "mia", "repeated", "callback", "cnc", "booking", "partialbooking"],
+      // language_barrier (2026-12-14): closed out like lost / mia / cnc — no shared language with the lead
+      enum: ["new", "assigned", "pending_response", "followup", "closed", "lost", "not_connected", "mia", "repeated", "callback", "cnc", "booking", "partialbooking", "language_barrier"],
       default: "new",
     },
     /**

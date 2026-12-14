@@ -9,6 +9,7 @@ import { OldBooksSale } from "../models/OldBooksSale.js";
 const ALL_STATUSES = [
   "new", "assigned", "pending_response", "followup", "closed", "lost",
   "not_connected", "mia", "repeated", "callback", "cnc",
+  "language_barrier", // 2026-12-14: closed out like lost / mia / cnc
 ] as const;
 
 type LeadStatus = (typeof ALL_STATUSES)[number];
@@ -220,7 +221,7 @@ export class ReportService {
           revenue:       1,
           pendingAmount: 1,
           new: 1, assigned: 1, pending_response: 1, followup: 1,
-          lost: 1, not_connected: 1, mia: 1, repeated: 1, callback: 1, cnc: 1, closed: 1,
+          lost: 1, not_connected: 1, mia: 1, repeated: 1, callback: 1, cnc: 1, language_barrier: 1, closed: 1,
           conversionRate: {
             $cond: [
               { $gt: ["$total", 0] },
@@ -276,7 +277,7 @@ export class ReportService {
           total:         1,
           totalPayments: 1,
           new: 1, assigned: 1, pending_response: 1, followup: 1,
-          lost: 1, not_connected: 1, mia: 1, repeated: 1, callback: 1, cnc: 1, closed: 1,
+          lost: 1, not_connected: 1, mia: 1, repeated: 1, callback: 1, cnc: 1, language_barrier: 1, closed: 1,
           conversionRate: {
             $cond: [
               { $gt: ["$total", 0] },
@@ -349,7 +350,7 @@ export class ReportService {
           teamName: { $ifNull: ["$teamInfo.name", "Unassigned"] },
           count:    1,
           new: 1, assigned: 1, pending_response: 1, followup: 1,
-          lost: 1, not_connected: 1, mia: 1, repeated: 1, callback: 1, cnc: 1, closed: 1,
+          lost: 1, not_connected: 1, mia: 1, repeated: 1, callback: 1, cnc: 1, language_barrier: 1, closed: 1,
         } as Record<string, unknown>,
       },
     ]);
@@ -396,7 +397,7 @@ export class ReportService {
       // also accumulate status breakdown per team
       const statusKey = `${tname}__status`;
       if (!bucket[statusKey]) {
-        bucket[statusKey] = { new: 0, assigned: 0, pending_response: 0, followup: 0, closed: 0, lost: 0, not_connected: 0, mia: 0, repeated: 0, callback: 0, cnc: 0 };
+        bucket[statusKey] = { new: 0, assigned: 0, pending_response: 0, followup: 0, closed: 0, lost: 0, not_connected: 0, mia: 0, repeated: 0, callback: 0, cnc: 0, language_barrier: 0 };
       }
       ALL_STATUSES.forEach((s) => {
         bucket[statusKey][s] = (bucket[statusKey][s] ?? 0) + ((row[s] as number) ?? 0);

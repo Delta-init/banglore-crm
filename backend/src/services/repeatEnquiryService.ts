@@ -78,6 +78,7 @@ const LABEL: Record<string, string> = {
   new: "New", assigned: "Assigned", pending_response: "Pending response", followup: "Follow Up", closed: "Closed",
   lost: "Lost", not_connected: "Not connected", mia: "MIA", repeated: "Repeated", callback: "Callback", cnc: "CNC",
   booking: "Booking", partialbooking: "Partial booking",
+  language_barrier: "Language barrier", // 2026-12-14
 };
 const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
 const sourceText = (s?: string | null) => (s?.trim() ? ` from ${s.trim().toUpperCase()}` : "");

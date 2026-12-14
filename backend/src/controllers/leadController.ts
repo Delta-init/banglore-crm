@@ -30,7 +30,7 @@ const createLeadSchema = z.object({
   source: z.string().max(100).optional(),
   course: z.string().optional().nullable(),
   status: z
-    .enum(["new", "assigned", "pending_response", "followup", "closed", "lost", "not_connected", "mia", "repeated", "callback", "cnc"])
+    .enum(["new", "assigned", "pending_response", "followup", "closed", "lost", "not_connected", "mia", "repeated", "callback", "cnc", "language_barrier"])
     .optional(),
   team: z.string().optional().nullable(),
   assignedTo: z.string().optional(),
@@ -48,7 +48,7 @@ const updateLeadSchema = z.object({
   source: z.string().max(100).optional().nullable(),
   course: z.string().optional().nullable(),
   status: z
-    .enum(["new", "assigned", "pending_response", "followup", "closed", "lost", "not_connected", "mia", "repeated", "callback", "cnc"])
+    .enum(["new", "assigned", "pending_response", "followup", "closed", "lost", "not_connected", "mia", "repeated", "callback", "cnc", "language_barrier"])
     .optional(),
   assignedTo: z.string().optional().nullable(),
   initialLeadResponse: z.string().optional().nullable(),
@@ -104,7 +104,7 @@ function requireLostReason(
 
 const updateStatusSchema = z
   .object({
-    status: z.enum(["new", "assigned", "pending_response", "followup", "closed", "lost", "not_connected", "mia", "repeated", "callback", "cnc"]),
+    status: z.enum(["new", "assigned", "pending_response", "followup", "closed", "lost", "not_connected", "mia", "repeated", "callback", "cnc", "language_barrier"]),
     ...lostFields,
   })
   .superRefine(requireLostReason);
@@ -262,6 +262,8 @@ function mapLegacyStatus(raw: string): string {
   if (v === "cnc")                                               return "cnc";
   if (v === "callback")                                          return "callback";
   if (v === "mia")                                               return "mia";
+  // 2026-12-14: "Language barrier", "language issue", …
+  if (v.includes("language"))                                    return "language_barrier";
   return "new";
 }
 
@@ -513,7 +515,8 @@ export const uploadLegacyLeads = async (
     }> = [];
 
     // Terminal statuses — never override even when counselor is selected
-    const TERMINAL_STATUSES = new Set(["closed", "lost", "not_connected", "repeated", "cnc", "mia"]);
+    // language_barrier added 2026-12-14 (closed out like lost / mia / cnc)
+    const TERMINAL_STATUSES = new Set(["closed", "lost", "not_connected", "repeated", "cnc", "mia", "language_barrier"]);
 
     for (let i = 0; i < dataRows.length; i++) {
       const row = dataRows[i] as unknown[];
@@ -1152,7 +1155,7 @@ export const bulkUpdateLeadStatus = async (
 ): Promise<void> => {
   try {
     const parsed = bulkLeadIdsSchema
-      .extend({ status: z.enum(["new", "assigned", "pending_response", "followup", "closed", "lost", "not_connected", "mia", "repeated", "callback", "cnc"]), ...lostFields })
+      .extend({ status: z.enum(["new", "assigned", "pending_response", "followup", "closed", "lost", "not_connected", "mia", "repeated", "callback", "cnc", "language_barrier"]), ...lostFields })
       .superRefine(requireLostReason)
       .safeParse(req.body);
     if (!parsed.success) {

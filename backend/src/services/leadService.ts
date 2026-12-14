@@ -454,7 +454,9 @@ export class LeadService {
     // Asking for a reason implies the lost leads, so the status narrows itself:
     // "Unresponsive" with no status filter should not return an open lead that
     // happens to carry a stale reason.
-    if (filters.lostReason) {
+    // 2026-12-14: works on its own whatever the status filter says; "all" means no reason filter.
+    // (typed as a LostReason, but it arrives straight from the query string, where "all" can come too)
+    if (filters.lostReason && (filters.lostReason as string) !== "all") {
       query.lostReason = filters.lostReason;
       query.status = "lost";
     }
@@ -909,7 +911,7 @@ export class LeadService {
       "repeated",
       "pending_response",
       "not_connected",
-
+      "language_barrier", // 2026-12-14
     ];
 
     // Base match reflects the same date/source/course filters as the lead table,
@@ -944,7 +946,7 @@ export class LeadService {
       repeated: statusCounts[8],
       pending_response: statusCounts[9],
       not_connected: statusCounts[10],
-     
+      language_barrier: statusCounts[11],
     };
   }
 

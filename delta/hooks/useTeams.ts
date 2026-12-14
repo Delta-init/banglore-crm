@@ -498,6 +498,7 @@ export interface TeamMemberDetail {
     repeated: number;
     callback: number;
     cnc: number;
+    language_barrier?: number; // 2026-12-14
     totalPayments: number;
     closureRate: number;
   };

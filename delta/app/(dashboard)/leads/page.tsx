@@ -81,6 +81,8 @@ const STATUS_LABELS: Record<LeadStatus, string> = Object.fromEntries(
 
 // ─── Column definitions ───────────────────────────────────────────────────────
 
+/** Columns turned on for everyone after people had saved their own choice of columns (2026-12-14). */
+const COLUMNS_ADDED_ON = ["lostReason"];
 interface ColumnDef { id: string; label: string; defaultVisible: boolean; alwaysVisible?: boolean }
 
 const ALL_COLUMNS: ColumnDef[] = [
@@ -179,7 +181,7 @@ function LeadsPageContent() {
   const [showFilters, setShowFilters] = useState(() => {
     // Auto-open filters panel if any filter param is present in URL
     const sp = searchParams;
-    return !!(sp.get("status") || sp.get("assignedTo") || sp.get("reporter") || sp.get("course") || sp.get("team") || sp.get("from") || sp.get("to") || sp.get("splitFrom") || sp.get("splitTo") || sp.get("demoScheduled") || sp.get("demoAttended") || sp.get("cameAgain") || sp.get("followupFrom") || sp.get("source"));
+    return !!(sp.get("status") || sp.get("assignedTo") || sp.get("reporter") || sp.get("course") || sp.get("team") || sp.get("from") || sp.get("to") || sp.get("splitFrom") || sp.get("splitTo") || sp.get("demoScheduled") || sp.get("demoAttended") || sp.get("cameAgain") || sp.get("followupFrom") || sp.get("source") || sp.get("lostReason"));
   });
 
   // ── View mode — synced to ?view= URL param ────────────────────────────────────
@@ -192,7 +194,19 @@ function LeadsPageContent() {
     if (typeof window === "undefined") return DEFAULT_VISIBLE;
     try {
       const saved = localStorage.getItem("crm_leads_columns");
-      if (saved) return new Set(JSON.parse(saved) as string[]);
+      if (saved) {
+        const set = new Set(JSON.parse(saved) as string[]);
+        // Columns switched on for everyone since (Lost Reason, 2026-12-14): added once to a saved choice, after
+        // that it is theirs to turn off.
+        const done = new Set(JSON.parse(localStorage.getItem("crm_leads_columns_added") ?? "[]") as string[]);
+        const fresh = COLUMNS_ADDED_ON.filter((id) => !done.has(id));
+        if (fresh.length) {
+          fresh.forEach((id) => set.add(id));
+          localStorage.setItem("crm_leads_columns", JSON.stringify(Array.from(set)));
+          localStorage.setItem("crm_leads_columns_added", JSON.stringify([...Array.from(done), ...fresh]));
+        }
+        return set;
+      }
     } catch { /* ignore */ }
     return DEFAULT_VISIBLE;
   });
@@ -203,10 +217,15 @@ function LeadsPageContent() {
       const saved = localStorage.getItem("crm_leads_column_order");
       if (saved) {
         const parsed = JSON.parse(saved) as string[];
-        // Merge: keep saved order, append any new columns not yet in saved
-        const savedSet = new Set(parsed);
+        // Merge: keep saved order; a column added since goes right after the one before it in ALL_COLUMNS
+        // (e.g. Lost Reason after Status — 2026-12-14), or at the end when that one isn't there either
         const all = ALL_COLUMNS.map((c) => c.id);
-        const merged = [...parsed.filter((id) => all.includes(id)), ...all.filter((id) => !savedSet.has(id))];
+        const merged = parsed.filter((id) => all.includes(id));
+        all.forEach((id, i) => {
+          if (merged.includes(id)) return;
+          const after = i > 0 ? merged.indexOf(all[i - 1]) : -1;
+          if (after === -1) merged.push(id); else merged.splice(after + 1, 0, id);
+        });
         return merged;
       }
     } catch { /* ignore */ }
@@ -547,6 +566,7 @@ function LeadsPageContent() {
     if (page > 1) params.set("page", String(page));
     if (limit !== 10) params.set("limit", String(limit));
     if (status !== "all") params.set("status", status);
+    if (lostReason !== "all") params.set("lostReason", lostReason); // 2026-12-14: was read from the URL but never written back
     if (assignedTo !== "all") params.set("assignedTo", assignedTo);
     if (reporter !== "all") params.set("reporter", reporter);
     if (courseId !== "all") params.set("course", courseId);
@@ -713,6 +733,7 @@ function LeadsPageContent() {
   // ── Active filter detection ───────────────────────────────────────────────────
   const activeFilterCount = [
     status !== "all",
+    lostReason !== "all", // 2026-12-14
     assignedTo !== "all",
     reporter !== "all",
     courseId !== "all",
@@ -1052,24 +1073,23 @@ function LeadsPageContent() {
                       </Select>
                     </div>
 
-                    {/* Lost reason — only worth showing while looking at lost
-                        leads, since it is empty on every other status. */}
-                    {(status === "lost" || status === "all") && (
-                      <div className="space-y-1">
-                        <p className="text-xs font-medium text-muted-foreground">Lost reason</p>
-                        <Select value={lostReason} onValueChange={(v) => applyFilter(setLostReason, v)}>
-                          <SelectTrigger className="h-9 text-sm">
-                            <SelectValue placeholder="Any reason" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="all">Any reason</SelectItem>
-                            {LOST_REASONS.map((r) => (
-                              <SelectItem key={r} value={r}>{LOST_REASON_LABELS[r]}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    )}
+                    {/* Lost reason — works on its own (2026-12-14): only a lost lead carries
+                        one, so picking a reason shows lost leads with that reason whatever
+                        the status filter says (the API sets status = lost when it's given). */}
+                    <div className="space-y-1">
+                      <p className="text-xs font-medium text-muted-foreground">Lost reason</p>
+                      <Select value={lostReason} onValueChange={(v) => applyFilter(setLostReason, v)}>
+                        <SelectTrigger className="h-9 text-sm">
+                          <SelectValue placeholder="Any reason" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">Any reason</SelectItem>
+                          {LOST_REASONS.map((r) => (
+                            <SelectItem key={r} value={r}>{LOST_REASON_LABELS[r]}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
 
                     {/* Assigned To — only visible to admins/team leaders */}
                     {isAdmin && filterableUsers.length > 0 && (
