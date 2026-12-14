@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState, type ClipboardEvent, type ChangeEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type ClipboardEvent, type ChangeEvent, type MouseEvent as ReactMouseEvent } from "react";
 import { FileText, Forward, Loader2, Mic, Paperclip, Reply, SendHorizontal, Smile, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -61,7 +61,7 @@ function Media({ media }: { media: WAMedia | null }) {
 function ReplyButton({ onClick, out }: { onClick: () => void; out: boolean }) {
   return (
     <button type="button" onClick={onClick} aria-label="Reply" title="Reply"
-      className={cn("self-center rounded-full bg-background/80 p-1.5 text-muted-foreground shadow-sm hover:text-foreground [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100",
+      className={cn("self-center rounded-full bg-background/80 p-1.5 text-muted-foreground shadow-sm hover:text-foreground [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:none)]:hidden [@media(hover:none)]:group-data-[held=true]:inline-flex",
         out ? "order-first mr-1" : "ml-1")}>
       <Reply className="h-3.5 w-3.5" />
     </button>
@@ -72,7 +72,7 @@ function ReplyButton({ onClick, out }: { onClick: () => void; out: boolean }) {
 function ForwardButton({ onClick, out }: { onClick: () => void; out: boolean }) {
   return (
     <button type="button" onClick={onClick} aria-label="Forward" title="Forward"
-      className={cn("self-center rounded-full bg-background/80 p-1.5 text-muted-foreground shadow-sm hover:text-foreground [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100",
+      className={cn("self-center rounded-full bg-background/80 p-1.5 text-muted-foreground shadow-sm hover:text-foreground [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:none)]:hidden [@media(hover:none)]:group-data-[held=true]:inline-flex",
         out ? "order-first mr-1" : "ml-1")}>
       <Forward className="h-3.5 w-3.5" />
     </button>
@@ -112,8 +112,41 @@ export interface MessageActions {
   onForward?: (m: WAMessage) => void;
 }
 
+/**
+ * On a touch screen (2026-12-14, as in the Remote CRM) a message's buttons (reply, forward) show only once it is
+ * pressed and held, as on WhatsApp; a touch anywhere else hides them. With a mouse they show on hover as before.
+ */
+function useHoldToShow() {
+  const [held, setHeld] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const row = useRef<HTMLDivElement | null>(null);
+  const cancel = () => { if (timer.current) { clearTimeout(timer.current); timer.current = null; } };
+  useEffect(() => {
+    if (!held) return undefined;
+    const away = (e: TouchEvent | MouseEvent) => {
+      const t = e.target as Element | null;
+      if (!t || row.current?.contains(t) || t.closest("[data-radix-popper-content-wrapper],[role=dialog],[role=menu]")) return;
+      setHeld(false);
+    };
+    document.addEventListener("touchstart", away, { passive: true });
+    document.addEventListener("mousedown", away);
+    return () => { document.removeEventListener("touchstart", away); document.removeEventListener("mousedown", away); };
+  }, [held]);
+  useEffect(() => cancel, []);
+  return {
+    ref: row,
+    "data-held": held ? "true" : "false",
+    onTouchStart: () => { cancel(); timer.current = setTimeout(() => { setHeld(true); navigator.vibrate?.(15); }, 450); },
+    onTouchEnd: cancel,
+    onTouchMove: cancel,
+    onTouchCancel: cancel,
+    onContextMenu: (e: ReactMouseEvent) => { if (window.matchMedia("(hover: none)").matches) e.preventDefault(); },
+  };
+}
+
 export function MessageBubble({ m, onReply, onForward }: { m: WAMessage } & MessageActions) {
   const out = m.direction === "out";
+  const hold = useHoldToShow();
   const label = m.media && ["📷 Photo", "🎥 Video", "🎵 Audio", "🎤 Voice note", "🔖 Sticker"].includes(m.body);
   const actions = (
     <>
@@ -124,7 +157,7 @@ export function MessageBubble({ m, onReply, onForward }: { m: WAMessage } & Mess
   if (m.media?.type === "sticker" && m.media.url) {
     // A sticker stands on its own, as on WhatsApp: no bubble, its time underneath.
     return (
-      <div className={cn("group flex", out ? "justify-end" : "justify-start")}>
+      <div {...hold} className={cn("group flex [@media(hover:none)]:select-none [@media(hover:none)]:[-webkit-touch-callout:none]", out ? "justify-end" : "justify-start")}>
         <div className={cn("flex max-w-[78%] flex-col", out ? "items-end" : "items-start")}>
           {m.forwarded && <p className="mb-0.5 flex items-center gap-1 text-[11px] italic text-muted-foreground"><Forward className="h-3 w-3" />Forwarded</p>}
           {m.quote && <QuoteBox quote={m.quote} out={out} />}
@@ -138,7 +171,7 @@ export function MessageBubble({ m, onReply, onForward }: { m: WAMessage } & Mess
     );
   }
   return (
-    <div className={cn("group flex", out ? "justify-end" : "justify-start")}>
+    <div {...hold} className={cn("group flex [@media(hover:none)]:select-none [@media(hover:none)]:[-webkit-touch-callout:none]", out ? "justify-end" : "justify-start")}>
       <div className={cn(
         "max-w-[78%] rounded-2xl px-3 py-2 text-sm shadow-sm",
         out ? "rounded-br-md bg-[#d9fdd3] text-slate-900 dark:bg-emerald-900/70 dark:text-emerald-50" : "rounded-bl-md bg-white text-slate-900 dark:bg-zinc-800 dark:text-zinc-100",
