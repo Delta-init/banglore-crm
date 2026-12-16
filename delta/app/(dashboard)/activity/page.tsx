@@ -4,10 +4,12 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
-import { Download, FileText, Headphones, KeyRound, ListTree, Loader2, Lock, MousePointerClick, PencilLine, RefreshCw, Search } from "lucide-react";
+import { Download, FileText, Headphones, Hourglass, KeyRound, ListTree, Loader2, Lock, MousePointerClick, PencilLine, RefreshCw, Search } from "lucide-react";
 import api from "@/lib/axios";
 import { useAuthStore } from "@/lib/store/authStore";
 import { useUsers } from "@/hooks/useUsers";
+import { useTeams } from "@/hooks/useTeams";
+import { TimeSpentTable } from "@/components/activity/TimeSpentTable";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -20,6 +22,8 @@ import { cn } from "@/lib/utils";
  * Activity → Timeline (ported from the Draw CRM, 2026-12-12): one person's Dubai day, everything in order — pages
  * opened and how long, recordings listened to, every save, delete and export, every change to a lead, sign-ins and
  * sign-outs. The Super Admin only (the server refuses anyone else; the sidebar shows the link to no one else).
+ * Time spent (2026-12-16, from the Sales CRM): each person's active minutes by week, month or any range — the first
+ * tab, for the same Super Admin.
  */
 type Line = { at: string; kind: string; label: string; detail?: string; seconds?: number; target?: { type: string; id: string; name?: string } | null };
 type Timeline = { day: string; lines: Line[]; totals: Record<string, number> };
@@ -34,6 +38,13 @@ const KINDS: Record<string, { label: string; icon: React.ElementType; tone: stri
 };
 const ALL = "all";
 const SHOWN = 1500;
+type Tab = "time" | "timeline";
+const TABS: { key: Tab; label: string; icon: React.ElementType }[] = [
+  { key: "time", label: "Time spent", icon: Hourglass },
+  { key: "timeline", label: "Timeline", icon: ListTree },
+];
+/** Time spent counts India days (2026-12-16). */
+const indiaToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
 const dubaiToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dubai" }).format(new Date());
 const clock = (iso: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dubai", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(new Date(iso));
 const dur = (s?: number) => (s === undefined ? "" : s < 60 ? `${s}s` : s < 3600 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m`);
@@ -45,13 +56,18 @@ export default function ActivityPage() {
   const [day, setDay] = useState(dubaiToday);
   const [kind, setKind] = useState(ALL);
   const [q, setQ] = useState("");
+  const [tab, setTab] = useState<Tab>("time");
+  // Time spent's filters (2026-12-16).
+  const [search, setSearch] = useState("");
+  const [teamId, setTeamId] = useState(ALL);
+  const teams = useTeams({ status: "active", limit: 100 }, { enabled: superAdmin });
 
   // The Users list the Super Admin already reads (at most 100 a page on the server), by name.
   const people = useUsers({ limit: "100", sortBy: "name", sortOrder: "asc" });
   const tl = useQuery({
     queryKey: ["activity", "timeline", userId, day],
     queryFn: async () => (await api.get<{ data: Timeline }>("/activity/timeline", { params: { userId, day } })).data.data,
-    enabled: superAdmin && !!userId,
+    enabled: superAdmin && tab === "timeline" && !!userId,
     refetchInterval: 60_000,
   });
   const lines = useMemo(() => {
@@ -80,17 +96,65 @@ export default function ActivityPage() {
           </div>
           <div className="min-w-0">
             <h1 className="text-xl font-bold text-foreground">Activity</h1>
-            <p className="text-sm text-muted-foreground">One person&apos;s day, everything they did in the CRM — pages, recordings, saves, exports, lead changes and sign-ins (Dubai time)</p>
+            <p className="text-sm text-muted-foreground">
+              {tab === "time"
+                ? "Each person's active time in the CRM by week, month or any range (India time)"
+                : "One person's day, everything they did in the CRM — pages, recordings, saves, exports, lead changes and sign-ins (Dubai time)"}
+            </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        {tab === "timeline" && <div className="flex items-center gap-2">
           {tl.isFetching && !tl.isLoading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
           <Button variant="outline" size="sm" className="gap-2" disabled={!userId} onClick={() => tl.refetch()}>
             <RefreshCw className="h-3.5 w-3.5" /> Refresh
           </Button>
-        </div>
+        </div>}
       </motion.div>
 
+      {/* ── Tabs (2026-12-16) ── */}
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="inline-flex w-fit rounded-lg border border-border/60 bg-muted/40 p-0.5">
+          {TABS.map((tb) => (
+            <button
+              key={tb.key}
+              type="button"
+              onClick={() => setTab(tb.key)}
+              aria-pressed={tab === tb.key}
+              className={cn(
+                "flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+                tab === tb.key ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <tb.icon className="h-4 w-4" /> {tb.label}
+            </button>
+          ))}
+        </div>
+        {tab === "time" && (
+          <>
+            <div className="relative w-full sm:w-52">
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Name or email" className="h-9 pl-8" />
+            </div>
+            <Select value={teamId} onValueChange={setTeamId}>
+              <SelectTrigger className="h-9 w-full sm:w-48"><SelectValue placeholder="All teams" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL}>All teams</SelectItem>
+                {(teams.data?.data ?? []).map((t) => <SelectItem key={t._id} value={t._id}>{t.name}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </>
+        )}
+      </div>
+
+      {tab === "time" ? (
+        <TimeSpentTable
+          today={indiaToday()}
+          search={search.trim() || undefined}
+          teamId={teamId === ALL ? undefined : teamId}
+          enabled={superAdmin}
+          onClearFilters={() => { setSearch(""); setTeamId(ALL); }}
+        />
+      ) : <>
       <div className="flex flex-wrap items-center gap-2">
         <Select value={userId} onValueChange={setUserId}>
           <SelectTrigger className="h-9 w-full sm:w-64"><SelectValue placeholder={people.isLoading ? "Loading people…" : "Pick a person"} /></SelectTrigger>
@@ -174,6 +238,7 @@ export default function ActivityPage() {
           {lines.length > SHOWN && <p className="text-xs text-muted-foreground">Showing the first 1,500 — narrow it with the filters.</p>}
         </>
       )}
+      </>}
     </div>
   );
 }

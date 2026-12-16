@@ -576,3 +576,17 @@ export interface AutoAssignResult {
   assigned: number;
   results: { leadId: string; assignedTo: string }[];
 }
+
+/** Active minutes per person per India day (2026-12-16, from the Sales CRM). */
+export interface IActivityDay {
+  _id: Types.ObjectId;
+  user: Types.ObjectId;
+  /** "YYYY-MM-DD" in Asia/Kolkata. */
+  day: string;
+  activeMinutes: number;
+  firstActiveAt: Date | null;
+  lastActiveAt: Date | null;
+  /** Epoch minute last counted: one active minute per minute, however many tabs are open. */
+  lastMinute: number;
+  createdAt: Date;
+}

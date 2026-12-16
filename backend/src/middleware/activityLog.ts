@@ -15,7 +15,7 @@ import { ActivityEvent, type ActivityKind } from "../models/ActivityEvent.js";
  * handlers), the currency the website syncs on its own, push subscriptions, and the server-to-server / public routes.
  */
 const SKIP = [
-  /^\/api\/v1\/activity\/track/,
+  /^\/api\/v1\/activity\/(track|heartbeat)/, // heartbeat: every minute, not something a person did (2026-12-16)
   /^\/api\/v1\/auth\/(refresh-token|login|logout|sso-login|preferences)/,
   /^\/api\/v1\/push/,
   /^\/api\/v1\/service\//,
