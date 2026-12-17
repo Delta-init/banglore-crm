@@ -1,20 +1,27 @@
 import type { EnrolmentStatus } from "./financeClient.js";
 
 /*
- * An enrolment's journey after the close, in two steps:
+ * An enrolment's journey after the close, in five steps, as the other sales
+ * CRMs show it. Banglore's Forex students go on to CS Portal (the Bangalore
+ * teams) since finance began sending them on 2026-10-10, so steps 3–5 are
+ * shown here too (the user, 2026-12-17):
  *
  *   1. Finance approved   accounts approved the enrolment
  *   2. LMS account        the student's LMS account exists, on the course
+ *   3. CS assigned        CS Portal gave them a CS
+ *   4. Onboarded          their CS sent the welcome
+ *   5. MT5 bonus          a broker admin approved the bonus promised at the
+ *                         close — approved by itself when none was promised
  *
  * Shown on every My Enrolments card and on the enrolment's own page, green /
- * yellow / red. Worked out from finance's answer for the enrolment — which
- * carries the LMS's side — and the outbox's own record, for what happened
- * before finance had it. Banglore students do not go to CS Portal, so
- * the Remote CRM's CS / onboarded / MT5 bonus steps are not here.
+ * yellow / red. Shown only: this CRM's commission does not wait on them. Worked out from finance's answer for the enrolment —
+ * which carries the LMS and CS Portal's side — and the outbox's own
+ * record, for what happened before finance had it. A course CS Portal
+ * does not take (not Forex) skips steps 3–5: there is nobody there to do them.
  */
 
 export type StepState = "done" | "waiting" | "failed" | "unknown" | "skipped";
-export type StepKey = "finance" | "lms";
+export type StepKey = "finance" | "lms" | "cs" | "onboarded" | "bonus";
 
 export interface EnrolmentStep {
   key: StepKey;
@@ -45,6 +52,9 @@ function ist(v: Date | string): string {
 const LABEL: Record<StepKey, string> = {
   finance: "Finance approved",
   lms: "LMS account",
+  cs: "CS assigned",
+  onboarded: "Onboarded",
+  bonus: "MT5 bonus",
 };
 
 const step = (key: StepKey, state: StepState, more: Partial<EnrolmentStep> = {}): EnrolmentStep => ({
@@ -55,6 +65,8 @@ const step = (key: StepKey, state: StepState, more: Partial<EnrolmentStep> = {})
 });
 
 const iso = (v: Date | string | null | undefined) => (v ? new Date(v).toISOString() : undefined);
+const money = (amount?: number, currency?: string) =>
+  amount ? (currency === "USD" || !currency ? `$${amount.toLocaleString("en-US")}` : `${currency} ${amount.toLocaleString("en-US")}`) : "";
 
 export function stepsOf(st: EnrolmentStatus | null | undefined, h?: HandoverLike | null): EnrolmentStep[] {
   // 1 — finance. Sent again after a send-back says so, and when (the user, 2026-10-05).
@@ -100,13 +112,47 @@ export function stepsOf(st: EnrolmentStatus | null | undefined, h?: HandoverLike
           ? step("lms", "waiting", { detail: lms.detail || "On its way to the LMS" })
           : step("lms", "failed", { detail: lms.detail || "The LMS turned it down" });
 
-  return [finance, lmsStep];
+  // 3 — CS Portal's CS
+  const c = st?.commission;
+  const sent = c?.state === "sent";
+  if (c?.state === "skipped") {
+    const skipped = (key: StepKey) => step(key, "skipped", { detail: c.detail || "Not a Forex course — not needed" });
+    return [finance, lmsStep, skipped("cs"), skipped("onboarded"), skipped("bonus")];
+  }
+  let cs: EnrolmentStep;
+  if (lmsStep.state !== "done" || !c) cs = step("cs", "waiting", { detail: "After the LMS" });
+  else if (sent && /no longer/i.test(c.detail ?? "")) cs = step("cs", "failed", { detail: "No longer in CS Portal" });
+  else if (sent && c.cs) cs = step("cs", "done", { detail: `${c.cs}${c.team ? ` · ${c.team}` : ""}` });
+  else if (sent) cs = step("cs", "waiting", { detail: "In Delta Open Students — no CS yet" });
+  else if (c.state === "failed" || c.state === "not_sent") cs = step("cs", "failed", { detail: c.detail || "Not sent to CS Portal" });
+  else cs = step("cs", "waiting", { detail: c.detail || "On its way to CS Portal" });
+
+  // 4 — onboarded (their welcome went)
+  let onboarded: EnrolmentStep;
+  if (!sent) onboarded = step("onboarded", "waiting", { detail: "After CS Portal has them" });
+  else if (!c?.onboarded) onboarded = step("onboarded", "unknown", { detail: "CS Portal didn't say — asked again shortly" });
+  else if (c.onboarded.done) onboarded = step("onboarded", "done", { at: c.onboarded.at, by: c.onboarded.by, detail: "Welcome sent" });
+  else onboarded = step("onboarded", "waiting", { detail: "Their CS hasn't sent the welcome yet" });
+
+  // 5 — the MT5 bonus, approved by a broker admin
+  const b = c?.bonus;
+  let bonus: EnrolmentStep;
+  if (!sent) bonus = step("bonus", "waiting", { detail: "After CS Portal has them" });
+  else if (!b || b.state === "unknown") {
+    bonus = step("bonus", "unknown", { detail: b ? `CS Portal has no record of the ${money(b.amount, b.currency) || "bonus"} promised` : "CS Portal didn't say — asked again shortly" });
+  } else if (b.state === "none") bonus = step("bonus", "done", { detail: "No bonus promised — nothing to approve" });
+  else if (b.state === "approved") bonus = step("bonus", "done", { at: b.at, by: b.by, detail: `${money(b.amount, b.currency)} approved`.trim() });
+  else if (b.state === "pending") bonus = step("bonus", "waiting", { at: b.at, detail: `${money(b.amount, b.currency)} — onboarding verification pending, waiting for a broker admin`.replace(/^ — /, "") });
+  else if (b.state === "not_requested") bonus = step("bonus", "waiting", { detail: `${money(b.amount, b.currency)} — not raised yet: their CS logs the student's MT5 first`.replace(/^ — /, "") });
+  else bonus = step("bonus", "failed", { at: b.at, by: b.by, detail: `Rejected${b.reason ? `: ${b.reason}` : ""} — their CS can submit it again` });
+
+  return [finance, lmsStep, cs, onboarded, bonus];
 }
 
 /** Every step done — or not needed. */
 export const allDone = (steps: EnrolmentStep[]) => steps.every((s) => s.state === "done" || s.state === "skipped");
 
-/** The first step not done yet, as a sentence: "Next step: LMS account — …" / "Stopped at: Finance approved — …". */
+/** The first step not done yet, as a sentence: "Next step: MT5 bonus — …" / "Stopped at: MT5 bonus — …". */
 export function waitingOn(steps: EnrolmentStep[]): string {
   const s = steps.find((x) => x.state !== "done" && x.state !== "skipped");
   if (!s) return "";

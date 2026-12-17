@@ -2,22 +2,22 @@
 
 import { motion } from "framer-motion";
 import {
-  CircleCheck, CircleHelp, CircleMinus, CircleX, Clock, GraduationCap, Receipt,
+  CircleCheck, CircleHelp, CircleMinus, CircleX, Clock, Gift, GraduationCap, Headset, Receipt, UserCheck,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { EnrolmentStep } from "@/hooks/useEnrolments";
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   An enrolment's steps after the close: finance approved → LMS account. Green
-   done, yellow waiting, red stopped; grey when not known yet. (Banglore
-   students do not go to CS Portal, so there are no CS / onboarded /
-   MT5 bonus steps here.)
+   An enrolment's five steps after the close: finance approved → LMS account →
+   CS assigned → onboarded → MT5 bonus approved. Green done, yellow waiting, red
+   stopped; grey when not known yet, or not needed (a course CS Portal doesn't
+   take: only Forex students go on to the Bangalore teams there).
    The server works the steps out (backend/src/services/enrolmentSteps.ts);
    this only draws them — a strip on each My Enrolments card, and the full list
    on the enrolment's own page.
 ───────────────────────────────────────────────────────────────────────────── */
 
-const STEP_ICON = { finance: Receipt, lms: GraduationCap } as const;
+const STEP_ICON = { finance: Receipt, lms: GraduationCap, cs: Headset, onboarded: UserCheck, bonus: Gift } as const;
 const STATE_ICON = { done: CircleCheck, waiting: Clock, failed: CircleX, unknown: CircleHelp, skipped: CircleMinus } as const;
 
 // Readable on the light theme's white cards as well as the dark one's.
@@ -76,7 +76,7 @@ export function EnrolmentStepsStrip({ steps }: { steps?: EnrolmentStep[] }) {
 function StepsSummary({ steps }: { steps: EnrolmentStep[] }) {
   const open = steps.find((s) => s.state !== "done" && s.state !== "skipped");
   if (!open) {
-    return <p className="mt-1.5 text-[11px] text-green-700 dark:text-green-400">Every step done — approved by finance and on the LMS.</p>;
+    return <p className="mt-1.5 text-[11px] text-green-700 dark:text-green-400">Every step done.</p>;
   }
   const tone = open.state === "failed" ? "text-red-700 dark:text-red-400" : open.state === "waiting" ? "text-amber-700 dark:text-amber-400" : "text-muted-foreground";
   return (

@@ -443,7 +443,7 @@ section("Case 9 — finance's decision flows back through the poll");
   check("approved in finance: recorded, with when", h?.approvalState === "approved" && Boolean(h?.approvedAt), JSON.stringify({ a: h?.approvalState }));
   const mine = await call("GET", `/students/enrolments/${polled.id}`, "Theertha");
   const steps = (mine.body.data as any)?.steps as { key: string; state: string }[] | undefined;
-  check("its page shows two steps — finance done, LMS next", steps?.length === 2 && steps[0]?.key === "finance" && steps[0]?.state === "done" && steps[1]?.key === "lms", JSON.stringify(steps));
+  check("its page shows five steps — finance done, LMS next, then CS Portal's three", steps?.length === 5 && steps[0]?.key === "finance" && steps[0]?.state === "done" && steps[1]?.key === "lms" && steps.slice(2).map((x: { key: string }) => x.key).join() === "cs,onboarded,bonus", JSON.stringify(steps));
 }
 
 // Collecting more than the fee is taken now (the owner, 2026-10-06) — last, so nothing above depends on it.

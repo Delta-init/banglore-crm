@@ -43,6 +43,8 @@ export interface InvoiceState {
   balanceMinor: number;
   /** Once approved, what the Delta LMS made of the student. Null before; absent from a finance that did not say. */
   lms?: EnrolmentLms | null;
+  /** Whether they went on to CS Portal (Forex courses only), and who looks after them there. */
+  commission?: EnrolmentCommission | null;
 }
 
 /** Whether the LMS took the student — a new account or theirs — and on which courses, or why not yet. */
@@ -52,13 +54,28 @@ export interface EnrolmentLms {
   courses: string[];
 }
 
+/** Whether they went on to CS Portal, and who looks after them there (asked of it live unless `live` is false). */
+export interface EnrolmentCommission {
+  state: "sent" | "waiting" | "skipped" | "failed" | "not_sent";
+  detail?: string;
+  code?: string;
+  /** Their CS; "" while they wait in Open Students. */
+  cs?: string;
+  team?: string;
+  live?: boolean;
+  /** Their welcome went (CS Portal onboarded them); absent when it couldn't be asked. */
+  onboarded?: { done: boolean; at?: string; by?: string };
+  /** The MT5 bonus promised at the close, and its broker-admin approval ("none": no bonus, nothing to approve). */
+  bonus?: { state: "none" | "not_requested" | "pending" | "approved" | "rejected" | "unknown"; amount?: number; currency?: string; at?: string; by?: string; reason?: string };
+}
+
 /**
- * One of an enrolment's steps after the close — finance approved, LMS
- * account — as the server works them out.
+ * One of an enrolment's five steps after the close — finance approved, LMS
+ * account, CS assigned, onboarded, MT5 bonus — as the server works them out.
  * done green, waiting yellow, failed red; unknown and skipped grey.
  */
 export interface EnrolmentStep {
-  key: "finance" | "lms";
+  key: "finance" | "lms" | "cs" | "onboarded" | "bonus";
   label: string;
   state: "done" | "waiting" | "failed" | "unknown" | "skipped";
   detail?: string;

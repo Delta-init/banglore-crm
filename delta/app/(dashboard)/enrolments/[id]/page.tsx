@@ -15,7 +15,7 @@ import { CorrectEnrolmentDialog } from "@/components/students/CorrectEnrolmentDi
 import type { Course } from "@/types/course";
 
 /**
- * One enrolment: its steps after the close — finance approved, LMS account —
+ * One enrolment: its steps after the close — finance approved, LMS account, CS assigned, onboarded, MT5 bonus —
  * with who did each and when. Opened from a
  * My Enrolments card. The closer sees their own; anyone who may view students,
  * any.

@@ -321,7 +321,7 @@ function EnrolmentRow({ enrolment: e, onGenerate, onCorrect, generating }: {
         </div>
       </div>
 
-      {/* Finance approved → LMS account */}
+      {/* Finance approved → LMS account → CS → onboarded → MT5 bonus */}
       <EnrolmentStepsStrip steps={e.steps} />
     </motion.div>
   );

@@ -157,12 +157,22 @@ export interface EnrolmentStatus {
   amountPaidMinor: number;
   balanceMinor: number;
   /**
-   * Once approved, what the Delta LMS made of the student. Passed on to My
-   * Enrolments as finance gives it; absent from a finance before it said.
-   * (Finance may also send a CS Portal block; Banglore students do not
-   * go to CS Portal, so it is not read here.)
+   * Once approved, what the Delta LMS made of the student — and who looks after
+   * them in CS Portal (code, CS, CS team): Banglore's Forex students go there
+   * too, to the Bangalore teams, since finance began sending them (2026-10-10).
+   * Passed on to My Enrolments as finance gives it; absent from a finance before it said.
    */
   lms?: { state: string; detail?: string; courses: string[] } | null;
+  commission?: {
+    state: string; detail?: string; code?: string; cs?: string; team?: string; live?: boolean;
+    /** Their welcome went (CS Portal onboarded them); absent when it couldn't be asked. */
+    onboarded?: { done: boolean; at?: string; by?: string };
+    /**
+     * The MT5 bonus promised at this close and its broker-admin approval: none (no bonus —
+     * nothing to approve), not_requested, pending, approved, rejected, or unknown.
+     */
+    bonus?: { state: string; amount?: number; currency?: string; at?: string; by?: string; reason?: string };
+  } | null;
   /** Each course change this CRM asked for, oldest first (2026-11-23); absent from a finance before it. */
   courseChanges?: FinanceCourseChange[];
 }

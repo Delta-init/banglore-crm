@@ -4,9 +4,6 @@ import { fetchEnrolmentStatuses, type EnrolmentStatus } from "./financeClient.js
 import { allDone, stepsOf, type EnrolmentStep } from "./enrolmentSteps.js";
 
 /*
- * Here two steps (finance approved, LMS account): Banglore's students do not go
- * to CS Portal.
- *
  * The enrolment workflow for the Root portal (the user, 2026-10-14: "show the
  * my enrolments workflow of every sales portal … where is the more pending —
  * finance, broker admin, salesperson"). Every close handed to finance, its
@@ -27,10 +24,26 @@ import { allDone, stepsOf, type EnrolmentStep } from "./enrolmentSteps.js";
 
 export type WaitingRole = "finance" | "salesperson" | "lms" | "cs_manager" | "cs" | "broker_admin" | "tetra";
 
-/** Who the step it stands at waits on — here only finance (or, sent back, its closer) and the LMS. */
-function waitingOf(step: EnrolmentStep, _st: EnrolmentStatus | undefined, closer: string): { role: WaitingRole; name: string } {
-  if (step.key === "finance") return step.state === "failed" ? { role: "salesperson", name: closer } : { role: "finance", name: "" };
-  return { role: "lms", name: "" };
+/** Who the step it stands at waits on. */
+function waitingOf(step: EnrolmentStep, st: EnrolmentStatus | undefined, closer: string): { role: WaitingRole; name: string } {
+  const c = st?.commission;
+  switch (step.key) {
+    case "finance":
+      return step.state === "failed" ? { role: "salesperson", name: closer } : { role: "finance", name: "" };
+    case "lms":
+      return { role: "lms", name: "" };
+    case "cs":
+      if (step.state === "waiting" && c?.state === "sent" && !c.cs) return { role: "cs_manager", name: "" };
+      return { role: "tetra", name: "" };
+    case "onboarded":
+      return step.state === "waiting" ? { role: "cs", name: c?.cs ?? "" } : { role: "tetra", name: "" };
+    case "bonus":
+      if (c?.bonus?.state === "pending") return { role: "broker_admin", name: "" };
+      if (c?.bonus?.state === "not_requested" || c?.bonus?.state === "rejected") return { role: "cs", name: c?.cs ?? "" };
+      return { role: "tetra", name: "" };
+    default:
+      return { role: "tetra", name: "" };
+  }
 }
 
 const iso = (v: unknown) => (v ? new Date(v as string).toISOString() : "");
@@ -87,7 +100,7 @@ export async function enrolmentFlowForPortal() {
       stageState: at.state,
       detail: at.detail ?? "",
       waitingOn: waitingOf(at, st, closer?.name ?? ""),
-      cs: "",
+      cs: st?.commission?.cs ?? "",
       since: at.at || iso(h.resentAt) || iso(h.sentAt) || iso(h.createdAt) || iso(s.enrollmentDate),
       steps: steps.map((x) => ({ key: x.key, state: x.state })),
     });

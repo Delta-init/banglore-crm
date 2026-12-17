@@ -4,10 +4,11 @@
  * API with the portal secret, against a stand-in finance:
  *
  *   - the secret;
- *   - every close at the step it stands at — here two: finance approved, LMS
- *     account (no CS Portal) — and whom that waits on: not sent yet /
- *     with finance (finance), sent back (its closer), the LMS;
- *   - finished ones (both done) only counted, whatever CS Portal might say;
+ *   - every close at the step it stands at, as My Enrolments works it out, and
+ *     whom that waits on: not sent yet / with finance (finance), sent back (its
+ *     closer), the LMS, no CS yet (the CS manager), the welcome and the MT5 to
+ *     log (the CS, by name), the bonus (a broker admin);
+ *   - finished ones (every step done, or not needed — not Forex) only counted;
  *   - the closer with their email, the course, the invoice.
  *
  * Run by enrolment-flow-check.sh. Scratch database only.
@@ -113,13 +114,17 @@ try {
   const d = r.body.data;
   const of = new Map<string, any>((d?.open ?? []).map((x: any) => [x.id, x]));
   const who = (id: string) => `${of.get(id)?.stage}/${of.get(id)?.stageState}/${of.get(id)?.waitingOn?.role}/${of.get(id)?.waitingOn?.name}`;
-  check("10 closes: 4 unfinished, 6 finished (finance and the LMS done)", r.status === 200 && d.total === 10 && d.finished === 6 && d.open.length === 4, JSON.stringify(d).slice(0, 300));
+  check("10 closes: 8 unfinished, 2 finished (all done; not Forex)", r.status === 200 && d.total === 10 && d.finished === 2 && d.open.length === 8 && d.financeAnswered === true, JSON.stringify(d).slice(0, 300));
   check("not sent yet, and with finance: waiting on finance", who(queued) === "finance/waiting/finance/" && who(withFinance) === "finance/waiting/finance/", `${who(queued)} ${who(withFinance)}`);
   check("sent back: on its closer, with finance's reason", who(sentBack) === "finance/failed/salesperson/Sally Sales" && /Wrong fee/.test(of.get(sentBack)?.detail ?? ""), who(sentBack));
   check("the LMS", who(lms) === "lms/waiting/lms/", who(lms));
-  check("CS Portal's steps are not here", !of.has(noCs) && !of.has(welcome) && !of.has(broker) && !of.has(mt5) && of.get(lms)?.steps?.length === 2 && of.get(lms)?.academy === "bangalore");
-  const x = of.get(sentBack);
-  check("a close: its closer with email, course", x?.closedBy?.name === "Sally Sales" && x.closedBy.email === "sally@test.local" && x.course === "Market Breakout", JSON.stringify(x));
+  check("in CS Portal with no CS yet: the CS manager", who(noCs) === "cs/waiting/cs_manager/", who(noCs));
+  check("the welcome: their CS by name", who(welcome) === "onboarded/waiting/cs/Cee One", who(welcome));
+  check("the bonus: a broker admin; the MT5 not logged: their CS", who(broker) === "bonus/waiting/broker_admin/" && who(mt5) === "bonus/waiting/cs/Cee Two", `${who(broker)} ${who(mt5)}`);
+  const x = of.get(welcome);
+  check("a close: its closer with email, course, invoice, steps", x?.closedBy?.name === "Sally Sales" && x.closedBy.email === "sally@test.local" && x.course === "Market Breakout"
+    && /^IN-/.test(x.invoiceNumber) && x.steps.length === 5 && x.steps.map((s: any) => s.state).join() === "done,done,done,waiting,done", JSON.stringify(x));
+  check("Bangalore's academy on every close", d.open.every((o: any) => o.academy === "bangalore"));
 } finally {
   server.close();
   fin.stop(true);
