@@ -18,6 +18,7 @@ import { useAuthStore } from "@/lib/store/authStore";
 import { usePushNotification } from "@/hooks/usePushNotification";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { toast } from "@/lib/toast";
+import { playAlertSound } from "@/lib/alertTone";
 import { SaleAnnouncementControls } from "@/components/notifications/SaleAnnouncementControls";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -258,10 +259,15 @@ export function NotificationBell() {
         id: `${Date.now()}-${Math.random()}`,
         read: false,
       };
+      // A lead given to them (2026-12-21, as the Sales CRM): the new-lead sound, and the toast stays longer.
+      // The server puts the type inside `data`.
+      const kind = (payload as { data?: { type?: string } }).data?.type ?? notif.type;
+      const isLead = kind === "lead_assigned" || kind === "new_lead";
+      if (isLead) playAlertSound("lead");
       setNotifications((prev) => [notif, ...prev].slice(0, 50));
       toast(notif.title, {
         description: notif.body,
-        duration: 5000,
+        duration: isLead ? 15000 : 5000,
         action: notif.url
           ? { label: "View", onClick: () => { window.location.href = notif.url!; } }
           : undefined,
