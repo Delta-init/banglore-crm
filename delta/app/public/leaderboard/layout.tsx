@@ -1,4 +1,4 @@
-import Script from "next/script";
+import { TvOverlay } from "./TvOverlay";
 
 /*
  * The office TVs' photos and videos (2026-11-02): Root's overlay plays the ones a root admin chose for this TV, then
@@ -10,7 +10,7 @@ export default function PublicLeaderboardLayout({ children }: { children: React.
   return (
     <>
       {children}
-      <Script src={`${ROOT_API}/api/v1/public/tv/overlay.js?screen=banglore`} strategy="afterInteractive" />
+      <TvOverlay src={`${ROOT_API}/api/v1/public/tv/overlay.js?screen=banglore`} />
     </>
   );
 }

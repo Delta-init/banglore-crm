@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import api from "@/lib/axios";
+import { inDemo } from "@/lib/demo";
 
 // urlBase64ToUint8Array — converts VAPID public key to the format required by the browser
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
@@ -35,6 +36,8 @@ export function usePushNotification(): UsePushNotificationReturn {
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
+    // A demo sends no notifications, and must not take this device's place on the live CRM.
+    if (inDemo()) return;
 
     setPermission(Notification.permission as NotificationPermission);
 
@@ -50,7 +53,7 @@ export function usePushNotification(): UsePushNotificationReturn {
 
   // ── Request permission + subscribe ────────────────────────────────────────
   const requestPermission = useCallback(async () => {
-    if (!("Notification" in window) || !("serviceWorker" in navigator)) return;
+    if (!("Notification" in window) || !("serviceWorker" in navigator) || inDemo()) return;
 
     setIsLoading(true);
     try {
@@ -94,6 +97,7 @@ export function usePushNotification(): UsePushNotificationReturn {
 
   // ── Unsubscribe ───────────────────────────────────────────────────────────
   const unsubscribe = useCallback(async () => {
+    if (inDemo()) return;
     setIsLoading(true);
     try {
       const reg = swRef.current;

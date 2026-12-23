@@ -639,3 +639,12 @@ Copy the template at the top and place it in the correct module section.
   their own close, whoever may edit students for any (with enrolments edit, as Correct it).
 - The lead's Payments card follows finance once the enrolment is there: the fee is the invoice's total, paid and left
   are finance's — not the course's catalogue price.
+
+## The demo (2026-12-23)
+
+- A Demo person in Root opens this CRM and is signed in as the Super Admin of a made-up one (`/sso?demo=1&token=…`).
+  Their sign-in says "demo", and `lib/demo.ts` then sends every call, socket and direct fetch to the demo inside the
+  API. **Any new place that builds an API address must use `apiBase()`** (or `socketOptions()`), never
+  `NEXT_PUBLIC_API_URL` itself.
+- A thin notice on every page says it is made up. No push notifications; the call buttons and Settings' 3CX buttons
+  say it is a demo instead of opening the real phone system; the office TVs' overlay is left off the public leaderboard.

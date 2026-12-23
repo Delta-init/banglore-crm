@@ -9,6 +9,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { inDemo } from "@/lib/demo";
 import { cn } from "@/lib/utils";
 import { useCurrencyStore, CURRENCIES } from "@/lib/store/currencyStore";
 import { chooseCurrency } from "@/hooks/useSyncedCurrency";
@@ -246,6 +247,7 @@ export default function SettingsPage() {
                   size="sm"
                   className="gap-2"
                   onClick={() => {
+                    if (inDemo()) { toast.info("Not in the demo: the phone system is a real one."); return; }
                     window.open("https://api-crm-banglore.deltainstitutions.com/api/v1/calls/3cx-template", "_blank");
                     toast.success("3CX XML template downloading…");
                   }}
@@ -273,7 +275,7 @@ export default function SettingsPage() {
                   size="sm"
                   variant="ghost"
                   className="gap-2 text-muted-foreground"
-                  onClick={() => window.open("https://deltainstitutions.3cx.ae:5002", "_blank")}
+                  onClick={() => { if (inDemo()) toast.info("Not in the demo: the phone system is a real one."); else window.open("https://deltainstitutions.3cx.ae:5002", "_blank"); }}
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
                   Open 3CX Admin

@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { env } from "../config/env.js";
 import { signRequest } from "../utils/signing.js";
+import { isDemoChild } from "../demo/child.js";
 
 /**
  * Calling Delta Finance.
@@ -207,6 +208,8 @@ export interface FinanceCourseChange {
  * the truth at that moment.
  */
 export async function fetchEnrolmentStatuses(studentIds: string[]): Promise<EnrolmentStatus[]> {
+  // A demo has no finance to ask: its answers are made up too (demo/finance.ts).
+  if (isDemoChild()) return (await import("../demo/finance.js")).demoStatuses(studentIds);
   if (!financeConfigured() || studentIds.length === 0) return [];
 
   const path = "/api/v1/integrations/enrolments/status";

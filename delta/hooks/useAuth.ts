@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "@/lib/toast";
 import api from "@/lib/axios";
+import { apiBase } from "@/lib/demo";
 import { useAuthStore } from "@/lib/store/authStore";
 import type { LoginFormValues } from "@/lib/validations/authSchema";
 import type { ApiResponse, LoginResponse } from "@/types";
@@ -46,9 +47,10 @@ export const useLogout = () => {
     // while impersonating — the server ignores it then too. Never holds up signing out.
     if (!useAuthStore.getState().isImpersonating) {
       flushActivityNow();
-      // The token read now: the request's interceptor runs after the tokens below are already gone.
+      // The token, and the live CRM or the demo it is for, read now: the request's interceptor runs after the tokens
+      // below are already gone.
       const token = typeof window !== "undefined" ? localStorage.getItem("accessToken") : null;
-      if (token) void api.post("/auth/logout", undefined, { headers: { Authorization: `Bearer ${token}` } }).catch(() => undefined);
+      if (token) void api.post("/auth/logout", undefined, { baseURL: apiBase(), headers: { Authorization: `Bearer ${token}` } }).catch(() => undefined);
     }
     // clearAuth();
     toast.success("Logged out successfully");

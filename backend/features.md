@@ -547,3 +547,26 @@ fee once finance has it (not sent back) → 409 — so re-closing can't get roun
 invoice, and leads whose course differs from their enrolment's.
 
 **Tests**: `scripts/course-change-check.sh` — 83 checks (scratch mongod, stand-in finance).
+
+## The demo inside this server (2026-12-23)
+
+**What it does**: Somebody signed in to the Root portal's demo opens this CRM and gets the real app, signed in as Super
+Admin, on made-up data only. Same address, same website, nothing to set up; `DEMO_INSIDE=off` switches it off.
+
+**How**: `src/demo/inside.ts` starts a second copy of this server the first time somebody comes with a pass from Root's
+demo, and stops it after half an hour with nobody there. It listens on this machine alone, on a MongoDB of its own
+(the machine's `mongod`, else one fetched once by `mongodb-memory-server-core`) filled by `src/demo/seed.ts` at each
+start and thrown away with it. It is given a short list of settings and no live one; `src/demo/child.ts` — the first
+import of `index.ts` — refuses any other database and every connection out. No timed jobs, no WhatsApp, no push.
+
+**Routes**: everything under `/api/v1/in-demo/…` is handed to it whole. Other systems' ways in (`/service`, `/sheets`,
+`/app`, the phone system's and the call recorder's under `/calls`) answer 404 there. `POST /in-demo/auth/sso-login`
+takes Root's pass: signed with a key made from `ROOT_ERP_SECRET`, five minutes, once. The live sign-in refuses that
+pass and the demo refuses a live sign-in. Its sign-ins carry `demo: true`.
+
+**Rules**: visitors may change anything but the demo's own account, its password and the Super Admin role
+(`src/demo/session.ts`). What finance would say of an enrolment is made up from the demo's own records
+(`src/demo/finance.ts`). A new model or page: add its rows to `seed.ts`. A new route another system calls: add it to
+`NOT_HERE` in `inside.ts`.
+
+**Tests**: `scripts/demo-check.sh` (scratch mongod; the whole thing end to end).

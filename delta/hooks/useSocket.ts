@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { io, type Socket } from "socket.io-client";
+import { socketOptions } from "@/lib/demo";
 import { useAuthStore } from "@/lib/store/authStore";
 
 let globalSocket: Socket | null = null;
@@ -24,7 +25,7 @@ export function useSocket(): Socket | null {
 
     const socket = io(serverUrl, {
       auth: { token },
-      transports: ["websocket", "polling"],
+      ...socketOptions(),
       reconnectionAttempts: 5,
       reconnectionDelay: 2000,
     });

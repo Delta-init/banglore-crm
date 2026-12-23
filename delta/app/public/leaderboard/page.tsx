@@ -8,10 +8,10 @@ import {
 } from "lucide-react";
 import axios from "axios";
 import type { LeaderboardEntry, LeaderboardData } from "@/types/reports";
+import { apiBase } from "@/lib/demo";
 import { cn } from "@/lib/utils";
 
 // ─── Config ────────────────────────────────────────────────────────────────────
-const API_BASE    = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api/v1";
 const REFETCH_MS  = 30_000;
 const CALL_TARGET = 100;
 
@@ -249,7 +249,7 @@ export default function PublicLeaderboardPage() {
     try {
       setLoading(true); setError(false);
       const res = await axios.get<{ success: boolean; data: LeaderboardData }>(
-        `${API_BASE}/public/leaderboard?month=${m}`
+        `${apiBase()}/public/leaderboard?month=${m}`
       );
       setData(res.data.data);
       setLastUpdated(new Date().toLocaleTimeString("en-IN", {

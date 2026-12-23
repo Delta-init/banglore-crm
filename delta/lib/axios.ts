@@ -1,9 +1,9 @@
 import axios from "axios";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api/v1";
+import { apiBase, LIVE_BASE } from "@/lib/demo";
 
 export const api = axios.create({
-  baseURL: API_URL,
+  // Set on each call below: the live API, or the demo for a demo visitor (lib/demo.ts).
+  baseURL: LIVE_BASE,
   headers: { "Content-Type": "application/json" },
   withCredentials: false,
 });
@@ -12,6 +12,7 @@ export const api = axios.create({
 api.interceptors.request.use(
   (config) => {
     if (typeof window !== "undefined") {
+      if (config.baseURL === LIVE_BASE) config.baseURL = apiBase();
       const token = localStorage.getItem("accessToken");
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
@@ -72,7 +73,7 @@ api.interceptors.response.use(
       }
 
       try {
-        const response = await axios.post(`${API_URL}/auth/refresh-token`, { refreshToken });
+        const response = await axios.post(`${apiBase()}/auth/refresh-token`, { refreshToken });
         const { accessToken, refreshToken: newRefreshToken } = response.data.data;
 
         localStorage.setItem("accessToken", accessToken);

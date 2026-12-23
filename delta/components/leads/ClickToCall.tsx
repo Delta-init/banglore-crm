@@ -16,6 +16,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { toast } from "@/lib/toast";
+import { inDemo } from "@/lib/demo";
 import { useAuthStore } from "@/lib/store/authStore";
 
 // ── Package of the in-house call recorder app ──────────────────────────────────
@@ -55,6 +56,13 @@ function build3cxUrl(phone: string): string {
 
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** A demo places no calls: says so instead (lib/demo.ts). */
+function noCallsHere(): boolean {
+  if (!inDemo()) return false;
+  toast.info("This is a demo, so no call is placed.");
+  return true;
+}
+
 interface ClickToCallProps {
   phoneNumber: string;
   leadId?: string;
@@ -86,6 +94,7 @@ export function ClickToCall({
   function handleNormalCall() {
     if (isDialing) return;
     setOpen(false);
+    if (noCallsHere()) return;
     setIsDialing(true);
     window.location.href = buildNormalCallUrl(clean);
     toast.success(`Calling ${leadName || phoneNumber}…`, {
@@ -98,6 +107,7 @@ export function ClickToCall({
   function handle3cxCall() {
     if (isDialing) return;
     setOpen(false);
+    if (noCallsHere()) return;
     setIsDialing(true);
     window.open(build3cxUrl(clean), "_blank", "noopener,noreferrer");
     toast.success(`Calling via 3CX…`, {

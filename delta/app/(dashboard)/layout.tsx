@@ -15,6 +15,7 @@ import { RecentPageTracker } from "@/components/shared/CommandPalette";
 import { SaleCelebration } from "@/components/shared/SaleCelebration";
 import { RewardsPopup } from "@/components/rewards/RewardsPopup";
 import { ImpersonationBanner } from "@/components/shared/ImpersonationBanner";
+import { DemoNotice } from "@/components/shared/DemoNotice";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, hasPermission } = useAuthStore();
@@ -66,6 +67,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <RewardsPopup />
       <Sidebar />
       <div className="flex flex-1 flex-col overflow-hidden">
+        <DemoNotice />
         <ImpersonationBanner />
         <Header />
         <main className="flex-1 overflow-y-auto p-6"><CurrencyRedraw>{children}</CurrencyRedraw></main>

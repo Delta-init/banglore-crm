@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "framer-motion";
 import { PartyPopper, Volume2, VolumeX, X } from "lucide-react";
 import { io, type Socket } from "socket.io-client";
+import { socketOptions } from "@/lib/demo";
 import { useAuthStore } from "@/lib/store/authStore";
 import {
   SALE_CLOSED_EVENT,
@@ -149,7 +150,7 @@ function useSaleSocket(): Socket | null {
     const s = io(SOCKET_URL, {
       // Read on every try, so a reconnect uses the token the app holds now.
       auth: (cb) => cb({ token: latest.current }),
-      transports: ["websocket", "polling"],
+      ...socketOptions(),
       forceNew: true,
       reconnection: true,
       reconnectionAttempts: Infinity,

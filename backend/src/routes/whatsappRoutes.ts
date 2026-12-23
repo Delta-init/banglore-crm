@@ -4,6 +4,7 @@ import { Router, type NextFunction, type Response } from "express";
 import multer from "multer";
 import { Types } from "mongoose";
 import { env } from "../config/env.js";
+import { apiPath } from "../demo/child.js";
 import { authenticate } from "../middleware/auth.js";
 import { checkPermission } from "../middleware/permissions.js";
 import { Lead } from "../models/Lead.js";
@@ -53,7 +54,7 @@ const sign = (payload: string) => createHmac("sha256", `${env.JWT_SECRET}|whatsa
 function mediaUrl(messageId: string, userId: string): string {
   const e = (Math.floor(Date.now() / 1000 / MEDIA_TTL_S) + 2) * MEDIA_TTL_S;
   const q = new URLSearchParams({ m: messageId, e: String(e), u: userId, s: sign(`${messageId}.${e}.${userId}`) });
-  return `/api/v1/whatsapp/media?${q}`;
+  return `${apiPath()}/whatsapp/media?${q}`;
 }
 
 /** GET /whatsapp/media?m=&e=&u=&s= — a photo or file from a chat, for whoever was given the link. */

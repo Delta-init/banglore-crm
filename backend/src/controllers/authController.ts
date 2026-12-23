@@ -1,3 +1,5 @@
+import { isDemoChild } from "../demo/child.js";
+import { demoSignIn } from "../demo/session.js";
 import type { Request, Response, NextFunction } from "express";
 import type { AuthenticatedRequest } from "../types/index.js";
 import { AuthService } from "../services/authService.js";
@@ -81,6 +83,14 @@ export const ssoLogin = async (req: Request, res: Response, next: NextFunction):
     const { ssoToken } = req.body as { ssoToken?: string };
     if (!ssoToken) {
       sendError(res, "ssoToken is required", 400);
+      return;
+    }
+
+    // In the demo: the pass Root's demo signed, and the demo's own Super Admin (demo/session.ts).
+    if (isDemoChild()) {
+      const session = await demoSignIn(ssoToken);
+      if (!session) sendError(res, "Invalid or expired SSO token", 401);
+      else sendSuccess(res, "Welcome to the demo", session, 200);
       return;
     }
 

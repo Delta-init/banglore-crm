@@ -8,6 +8,7 @@ import { create } from "zustand";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import api from "@/lib/axios";
+import { apiBase } from "@/lib/demo";
 import { useAuthStore } from "@/lib/store/authStore";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -62,7 +63,7 @@ const money = (n: number, currency: string = "AED") =>
   currency === "INR" ? `₹${Math.round(n).toLocaleString("en-IN")}` : `AED ${Math.round(n).toLocaleString("en-US")}`;
 const monthName = (month?: string) =>
   month ? new Date(`${month}-01T00:00:00Z`).toLocaleString("en-US", { month: "long", timeZone: "UTC" }) : "This month";
-const photoUrl = (photo: string | null) => (photo ? `${(api.defaults.baseURL ?? "").replace(/\/+$/, "")}/${photo}` : null);
+const photoUrl = (photo: string | null) => (photo ? `${apiBase().replace(/\/+$/, "")}/${photo}` : null);
 /** A super admin viewing the CRM as somebody: nothing opens by itself, and only the person can choose their gift. */
 const isViewingAs = () => useAuthStore.getState().isImpersonating;
 

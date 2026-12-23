@@ -1,4 +1,7 @@
+// First: in the demo's own process it checks the database and closes every way out, before a setting is read.
+import { isDemoChild } from "./demo/child.js";
 import "dotenv/config";
+import { fileURLToPath } from "node:url";
 import { createServer } from "http";
 import path from "path";
 import { mkdirSync } from "fs";
@@ -18,24 +21,29 @@ import { startFinanceHandoverWorker } from "./services/financeHandoverWorker.js"
 import { startLeadPaymentDecisionScheduler } from "./services/leadPaymentDecisions.js";
 import { startWhatsApp } from "./services/whatsapp/service.js";
 import { activityLog } from "./middleware/activityLog.js";
+import { DEMO_PREFIX, demoDoor, demoEntry } from "./demo/inside.js";
+import { demoGuard } from "./demo/session.js";
 
 // ─── Ensure upload directories exist ─────────────────────────────────────────
 mkdirSync(path.join(process.cwd(), "uploads", "recordings"), { recursive: true });
 
 const app = express();
+const corsRules = cors({
+  origin: [env.CLIENT_URL, "http://localhost:3001", "http://localhost:19006"],
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+});
+
+// A demo person's requests go whole to the demo inside this server, before anything here reads them (demo/inside.ts).
+if (isDemoChild()) app.use(demoGuard);
+else { demoEntry(fileURLToPath(import.meta.url)); app.use(DEMO_PREFIX, corsRules, demoDoor); }
 
 // ─── Security & Parsing Middleware ────────────────────────────────────────────
 app.use(helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" }, // allow audio files to be fetched cross-origin
 }));
-app.use(
-  cors({
-    origin: [env.CLIENT_URL, "http://localhost:3001", "http://localhost:19006"],
-    credentials: true,
-    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-  })
-);
+app.use(corsRules);
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
@@ -61,6 +69,12 @@ const start = async () => {
   await connectDB();
   const httpServer = createServer(app);
   initSocket(httpServer);
+  if (isDemoChild()) {
+    // The demo: today's made-up data, on this machine alone, and none of the timed jobs below.
+    await (await import("./demo/seed.js")).seedDemo();
+    httpServer.listen(Number(env.PORT), "127.0.0.1");
+    return;
+  }
   httpServer.listen(env.PORT, () => {
     console.log(`🚀 Server running on http://localhost:${env.PORT} [${env.NODE_ENV}]`);
     console.log(`📋 API Base: http://localhost:${env.PORT}/api/v1`);

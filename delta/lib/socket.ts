@@ -1,4 +1,5 @@
 import { io, type Socket } from "socket.io-client";
+import { socketOptions } from "@/lib/demo";
 
 // Derive the socket server URL from the API URL (strip /api/v1)
 const SOCKET_URL = (
@@ -18,7 +19,7 @@ export function getSocket(token: string): Socket {
 
   socket = io(SOCKET_URL, {
     auth: { token },
-    transports: ["websocket", "polling"],
+    ...socketOptions(),
     autoConnect: true,
     reconnection: true,
     reconnectionAttempts: 5,

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
+import { apiBase } from "@/lib/demo";
 import { useAuthStore } from "@/lib/store/authStore";
 
 /*
@@ -12,7 +13,6 @@ type Tracked =
   | { kind: "page"; path: string; title?: string; at: string; seconds: number }
   | { kind: "listen"; callId: string; part?: number; at: string; seconds: number };
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api/v1";
 const queue: Tracked[] = [];
 
 function flush(): void {
@@ -23,7 +23,7 @@ function flush(): void {
   if (!token || useAuthStore.getState().isImpersonating) { queue.length = 0; return; }
   const events = queue.splice(0, 50);
   // keepalive: it still goes when the tab is closing.
-  void fetch(`${API_URL}/activity/track`, {
+  void fetch(`${apiBase()}/activity/track`, {
     method: "POST", keepalive: true,
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
     body: JSON.stringify({ events }),

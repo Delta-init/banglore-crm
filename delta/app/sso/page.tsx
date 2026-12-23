@@ -2,8 +2,9 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import axios from "axios";
 import { Loader2, ShieldAlert } from "lucide-react";
-import { api } from "@/lib/axios";
+import { DEMO_BASE, inDemo, LIVE_BASE } from "@/lib/demo";
 import { useAuthStore } from "@/lib/store/authStore";
 import type { ApiResponse, LoginResponse } from "@/types";
 
@@ -23,6 +24,7 @@ function SsoHandoff() {
   const params = useSearchParams();
   const { setAuth } = useAuthStore();
   const [error, setError] = useState<string | null>(null);
+  const [demoStarting, setDemoStarting] = useState(false);
 
   // React 18 StrictMode mounts effects twice in development. The token is
   // single-use, so a second POST would always fail and show a spurious error.
@@ -33,6 +35,8 @@ function SsoHandoff() {
     attempted.current = true;
 
     const token = params.get("token");
+    // From Root's demo: signed in to the demo inside the API, never to the live CRM (lib/demo.ts).
+    const demo = params.get("demo") === "1";
 
     if (typeof window !== "undefined") {
       window.history.replaceState({}, "", window.location.pathname);
@@ -43,13 +47,32 @@ function SsoHandoff() {
       return;
     }
 
-    api
-      .post<ApiResponse<LoginResponse>>("/auth/sso-login", { ssoToken: token })
+    const wasDemo = inDemo();
+    // Named here, not left to the sign-in this browser still holds: it may be the other kind.
+    const signIn = async (tries: number): Promise<{ data: ApiResponse<LoginResponse> }> => {
+      try {
+        return await axios.post<ApiResponse<LoginResponse>>(`${demo ? DEMO_BASE : LIVE_BASE}/auth/sso-login`, { ssoToken: token }, { headers: demo ? { Authorization: `Bearer ${token}` } : {} });
+      } catch (err) {
+        // The first visitor of the day waits for the demo to start.
+        if (demo && tries > 0 && axios.isAxiosError(err) && err.response?.status === 503) {
+          setDemoStarting(true);
+          await new Promise((r) => setTimeout(r, 3000));
+          return signIn(tries - 1);
+        }
+        throw err;
+      }
+    };
+    signIn(20)
       .then(({ data }) => {
         const session = data.data;
         if (!session) throw new Error("Empty SSO response");
         setAuth(session.user, session.accessToken, session.refreshToken);
-        router.replace("/dashboard");
+        // Between the live CRM and the demo: a fresh page, so nothing loaded from one is shown in the other.
+        if (demo || wasDemo) {
+          sessionStorage.removeItem("crm-impersonate-origin");
+          localStorage.removeItem("crm_recent_pages");
+          window.location.replace("/dashboard");
+        } else router.replace("/dashboard");
       })
       .catch((err: unknown) => {
         const message =
@@ -87,7 +110,7 @@ function SsoHandoff() {
     <div className="flex min-h-screen items-center justify-center bg-background">
       <div className="text-center">
         <Loader2 className="mx-auto h-6 w-6 animate-spin text-muted-foreground" />
-        <p className="mt-3 text-sm text-muted-foreground">Signing you in…</p>
+        <p className="mt-3 text-sm text-muted-foreground">{demoStarting ? "Getting the demo ready…" : "Signing you in…"}</p>
       </div>
     </div>
   );

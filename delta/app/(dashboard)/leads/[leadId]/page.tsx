@@ -53,6 +53,7 @@ import { PaymentPanel } from "@/components/leads/PaymentPanel";
 import { LeadWhatsAppCard } from "@/components/leads/LeadWhatsAppCard";
 import { CallsPanel } from "@/components/leads/CallsPanel";
 import { ClickToCall } from "@/components/leads/ClickToCall";
+import { inDemo } from "@/lib/demo";
 import { fmtFull } from "@/lib/currency";
 import { INITIAL_RESPONSE_CONFIG, PRIMARY_CONCERN_CONFIG, FOLLOWUP_STRATEGY_CONFIG } from "@/lib/leadConfig";
 import { LEAD_STATUSES, STATUS_META } from "@/lib/statusConfig";
@@ -121,7 +122,7 @@ function InfoRow({ icon: Icon, label, value, leadId, leadName, hasWhatsapp, onWh
               <MessageCircle className="h-3.5 w-3.5 fill-green-500/20" />Chat
             </motion.button>
           )}
-          {isPhone && hasWhatsapp && !onWhatsApp && (
+          {isPhone && hasWhatsapp && !onWhatsApp && !inDemo() && (
             <a
               href={`https://wa.me/${value.replace(/\D/g, "")}`}
               target="_blank"

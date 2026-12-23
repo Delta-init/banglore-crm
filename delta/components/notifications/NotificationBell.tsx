@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/drawer";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { getSocket } from "@/lib/socket";
+import { inDemo } from "@/lib/demo";
 import { useAuthStore } from "@/lib/store/authStore";
 import { usePushNotification } from "@/hooks/usePushNotification";
 import { useIsMobile } from "@/hooks/useIsMobile";
@@ -242,7 +243,7 @@ export function NotificationBell() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const dismissed = sessionStorage.getItem("push-banner-dismissed");
-    if (!dismissed && permission === "default" && !isSubscribed) {
+    if (!dismissed && permission === "default" && !isSubscribed && !inDemo()) {
       const timer = setTimeout(() => setShowPermissionBanner(true), 3000);
       return () => clearTimeout(timer);
     }
