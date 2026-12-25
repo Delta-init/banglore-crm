@@ -1,5 +1,6 @@
 import { handOverOnAssign } from "./leadHandOver.js";
 import mongoose, { Schema } from "mongoose";
+import { notCountedSchema } from "./notCountedSchema.js";
 import { ENROLMENT_PAYMENT_METHODS, type ILead, type ILeadNote, type IActivityLog, type IReminder, type IPayment } from "../types/index.js";
 
 // ─── Note Sub-Schema ──────────────────────────────────────────────────────────
@@ -40,6 +41,9 @@ const activityLogSchema = new Schema<IActivityLog>(
         "note_deleted",
         // A person's leads transferred to someone else (Users page, 2026-11-10), and undone.
         "lead_transferred",
+        // A closed sale left out of the sales figures, and counted again (2026-12-25).
+        "sale_not_counted",
+        "sale_counted",
       ],
     },
     description: {
@@ -128,6 +132,8 @@ const paymentSchema = new Schema<IPayment>(
       ref: "User",
       required: true,
     },
+    /** Its sale is left out of the sales figures (2026-12-25) — the lead's notCountedInSales, copied here. */
+    notCounted: { type: Boolean },
     /**
      * How it was paid and its receipt (the user, 2026-10-23: "the same as the
      * closing time — the payment upload"), asked whenever a payment is added
@@ -273,6 +279,15 @@ const leadSchema = new Schema<ILead>(
     payments: {
       type: [paymentSchema],
       default: [],
+    },
+    /**
+     * Its close is left out of every sales figure — revenue, closings, the leaderboard, reports, team pages, exports,
+     * rewards (2026-12-25) — with who, when and why; `source` "finance" when finance's refund put it there
+     * (services/financeRefunds.ts). The sale, its payments and finance stay as they are.
+     */
+    notCountedInSales: {
+      type: notCountedSchema(),
+      default: undefined,
     },
     activityLogs: {
       type: [activityLogSchema],

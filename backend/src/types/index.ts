@@ -251,7 +251,23 @@ export type ActivityAction =
   | "note_added"
   | "note_updated"
   | "note_deleted"
-  | "lead_transferred";
+  | "lead_transferred"
+  // A closed sale left out of the sales figures, and counted again (services/notCountedService.ts, 2026-12-25).
+  | "sale_not_counted"
+  | "sale_counted";
+
+/**
+ * A closed sale left out of every sales figure (2026-12-25): who, when and why. Set by services/notCountedService.ts —
+ * by a Super Admin, or (`source` "finance") by finance's refund, services/financeRefunds.ts.
+ */
+export interface NotCountedInSales {
+  at: Date;
+  byId?: Types.ObjectId;
+  byName: string;
+  reason: string;
+  source?: "person" | "finance";
+  invoiceNumber?: string;
+}
 
 export interface ILeadNote {
   _id: Types.ObjectId;
@@ -264,6 +280,8 @@ export interface ILeadNote {
 export interface IPayment {
   _id: Types.ObjectId;
   amount: number;
+  /** Its sale is left out of the sales figures (copy of the lead's notCountedInSales, so payment-only pipelines see it). */
+  notCounted?: boolean;
   note?: string;
   paidAt: Date;
   addedBy: Types.ObjectId | IUser;
@@ -324,6 +342,8 @@ export interface ILead extends Document {
   notes: Types.DocumentArray<ILeadNote & Document>;
   reminders: Types.DocumentArray<IReminder & Document>;
   payments: Types.DocumentArray<IPayment & Document>;
+  /** Its close is left out of every sales figure (2026-12-25) — services/notCountedService.ts. */
+  notCountedInSales?: NotCountedInSales;
   activityLogs: Types.DocumentArray<IActivityLog & Document>;
   platform?: string;
   campaign?: string;
@@ -490,6 +510,8 @@ export interface IStudentPayment {
 // ─── Student ───────────────────────────────────────────────────────────────────
 export interface IStudent extends Document {
   _id: Types.ObjectId;
+  /** The close is left out of every sales figure (2026-12-25) — services/notCountedService.ts. */
+  notCountedInSales?: NotCountedInSales;
   enrollmentNumber: string;
   name: string;
   phone?: string;

@@ -6,7 +6,7 @@ import { Lead } from "../models/Lead.js";
 import { Team } from "../models/Team.js";
 import { User } from "../models/User.js";
 import mongoose from "mongoose";
-import { COUNTED_TOTAL } from "../utils/countedPayments.js";
+import { COUNTED_LEAD, COUNTED_STATUS, COUNTED_TOTAL, IS_COUNTED_CLOSE } from "../utils/countedPayments.js";
 
 const reportService = new ReportService();
 
@@ -428,7 +428,8 @@ export const exportTeamPdf = async (
     // ── Status counts ─────────────────────────────────────────────────────────
     const statusAgg = await Lead.aggregate([
       { $match: match },
-      { $group: { _id: "$status", count: { $sum: 1 } } },
+      // A close not counted in sales (2026-12-25) is in no "closed" count.
+      { $group: { _id: COUNTED_STATUS, count: { $sum: 1 } } },
     ]);
     const statusCounts: Record<string, number> = {};
     ALL_STATUSES_EX.forEach((s) => (statusCounts[s] = 0));
@@ -455,7 +456,7 @@ export const exportTeamPdf = async (
               _id: null,
               total: { $sum: 1 },
               totalPayments: { $sum: COUNTED_TOTAL },
-              closed: { $sum: { $cond: [{ $eq: ["$status", "closed"] }, 1, 0] } },
+              closed: { $sum: { $cond: [IS_COUNTED_CLOSE, 1, 0] } }, // counted closes only (2026-12-25)
               followup: { $sum: { $cond: [{ $eq: ["$status", "followup"] }, 1, 0] } },
               cnc: { $sum: { $cond: [{ $eq: ["$status", "cnc"] }, 1, 0] } },
               booking: { $sum: { $cond: [{ $eq: ["$status", "booking"] }, 1, 0] } },
@@ -552,7 +553,8 @@ export const exportUserPdf = async (
     // Status counts
     const statusAgg = await Lead.aggregate([
       { $match: match },
-      { $group: { _id: "$status", count: { $sum: 1 } } },
+      // A close not counted in sales (2026-12-25) is in no "closed" count.
+      { $group: { _id: COUNTED_STATUS, count: { $sum: 1 } } },
     ]);
     const statusCounts: Record<string, number> = {};
     ALL_STATUSES_EX.forEach((s) => (statusCounts[s] = 0));
@@ -560,7 +562,7 @@ export const exportUserPdf = async (
     for (const item of statusAgg) { statusCounts[item._id] = item.count; userTotal += item.count; }
 
     // Top 10 recent closed leads
-    const recentLeads = await Lead.find({ ...match, status: "closed" })
+    const recentLeads = await Lead.find({ ...match, status: "closed", ...COUNTED_LEAD })
       .sort({ updatedAt: -1 })
       .limit(10)
       .select("name phone source createdAt")

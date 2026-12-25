@@ -52,6 +52,14 @@ const envSchema = z.object({
   /** Which organization in finance these enrolments belong to. */
   FINANCE_ORG_ID:             z.string().default(""),
   /**
+   * A close finance cancelled (a refund) is left out of every sales figure here, and counted again when finance undoes
+   * the cancellation (services/financeRefunds.ts, 2026-12-25) — on unless "false" or "0".
+   */
+  FINANCE_REFUND_SYNC: z
+    .string()
+    .default("true")
+    .transform((v) => v !== "false" && v !== "0"),
+  /**
    * Payments accounts record straight in finance are brought into the CRM from this day on (YYYY-MM-DD, finance's
    * payment date) — services/financeOnlyPayments.ts. The user, 2026-11-25: "only from November … October not
    * needed for now". An earlier day takes earlier payments in too; nothing before it is touched.

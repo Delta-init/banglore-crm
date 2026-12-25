@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 import { Lead } from "../models/Lead.js";
 import { Team } from "../models/Team.js";
 import { User } from "../models/User.js";
-import { COUNTED_PAYMENT, COUNTED_TOTAL } from "../utils/countedPayments.js";
+import { COUNTED_LEAD, COUNTED_PAYMENT, COUNTED_STATUS, COUNTED_TOTAL, IS_COUNTED_CLOSE } from "../utils/countedPayments.js";
 import { OLD_BOOKS_UNION } from "../utils/oldBooksRevenue.js";
 import { OldBooksSale } from "../models/OldBooksSale.js";
 
@@ -37,10 +37,10 @@ export class ReportService {
     return { source };
   }
 
-  // Build per-status $sum expressions for $group stage
+  // Build per-status $sum expressions for $group stage — "closed" only the closes that count in sales (2026-12-25)
   private statusSumFields() {
     return ALL_STATUSES.reduce<Record<string, unknown>>((acc, s) => {
-      acc[s] = { $sum: { $cond: [{ $eq: ["$status", s] }, 1, 0] } };
+      acc[s] = { $sum: { $cond: [s === "closed" ? IS_COUNTED_CLOSE : { $eq: ["$status", s] }, 1, 0] } };
       return acc;
     }, {});
   }
@@ -50,10 +50,10 @@ export class ReportService {
   async getOverview(dateFrom?: string, dateTo?: string, source?: string) {
     const match = { ...this.buildDateFilter(dateFrom, dateTo), ...this.sourceMatch(source) };
 
-    // Status distribution
+    // Status distribution — a close not counted in sales (2026-12-25) in no "closed" figure, still a lead
     const statusAgg = await Lead.aggregate([
       { $match: match },
-      { $group: { _id: "$status", count: { $sum: 1 } } },
+      { $group: { _id: COUNTED_STATUS, count: { $sum: 1 } } },
     ]);
 
     const statusMap: Record<string, number> = {};
@@ -185,7 +185,8 @@ export class ReportService {
           courseRevenue: {
             $sum: {
               $cond: [
-                { $gt: [{ $size: { $ifNull: ["$courseInfo", []] } }, 0] },
+                // A close not counted in sales (2026-12-25) owes nothing here either: its money counts nowhere.
+                { $and: [{ $gt: [{ $size: { $ifNull: ["$courseInfo", []] } }, 0] }, { $eq: [{ $ifNull: ["$notCountedInSales.at", null] }, null] }] },
                 { $arrayElemAt: ["$courseInfo.amount", 0] },
                 0,
               ],
@@ -551,9 +552,10 @@ export class ReportService {
         },
       ]),
 
-      // ── total pending (sellingAmount ?? course.amount − payments received)
+      // ── total pending (sellingAmount ?? course.amount − payments received); a close not counted in sales
+      //    (2026-12-25) left out, as its payments are
       Lead.aggregate([
-        { $match: leadMatch },
+        { $match: { ...leadMatch, ...COUNTED_LEAD } },
         { $lookup: { from: "courses", localField: "course", foreignField: "_id", as: "courseInfo" } },
         {
           $addFields: {
@@ -579,7 +581,7 @@ export class ReportService {
 
       // ── overpaid leads (sellingAmount set AND totalPaid > sellingAmount)
       Lead.aggregate([
-        { $match: { ...leadMatch, sellingAmount: { $exists: true, $ne: null } } },
+        { $match: { ...leadMatch, ...COUNTED_LEAD, sellingAmount: { $exists: true, $ne: null } } },
         { $addFields: { totalPaidCalc: COUNTED_TOTAL } },
         { $match: { $expr: { $gt: ["$totalPaidCalc", "$sellingAmount"] } } },
         {
@@ -766,9 +768,9 @@ export class ReportService {
         },
       ]),
 
-      // ── pending per team (sellingAmount ?? course.amount − payments)
+      // ── pending per team (sellingAmount ?? course.amount − payments); not a close left out of sales (2026-12-25)
       Lead.aggregate([
-        { $match: { team: { $exists: true, $ne: null } } },
+        { $match: { team: { $exists: true, $ne: null }, ...COUNTED_LEAD } },
         { $lookup: { from: "courses", localField: "course", foreignField: "_id", as: "courseInfo" } },
         {
           $addFields: {
@@ -794,7 +796,7 @@ export class ReportService {
 
       // ── pending per (team × member)
       Lead.aggregate([
-        { $match: { team: { $exists: true, $ne: null }, assignedTo: { $exists: true, $ne: null } } },
+        { $match: { team: { $exists: true, $ne: null }, assignedTo: { $exists: true, $ne: null }, ...COUNTED_LEAD } },
         { $lookup: { from: "courses", localField: "course", foreignField: "_id", as: "courseInfo" } },
         {
           $addFields: {
@@ -906,9 +908,9 @@ export class ReportService {
         },
       ]),
 
-      // ── team-level pending (sellingAmount ?? course.amount − payments)
+      // ── team-level pending (sellingAmount ?? course.amount − payments); not a close left out of sales (2026-12-25)
       Lead.aggregate([
-        { $match: teamFilter },
+        { $match: { ...teamFilter, ...COUNTED_LEAD } },
         { $lookup: { from: "courses", localField: "course", foreignField: "_id", as: "courseInfo" } },
         {
           $addFields: {
@@ -934,7 +936,7 @@ export class ReportService {
 
       // ── per-member pending
       Lead.aggregate([
-        { $match: { ...teamFilter, assignedTo: { $exists: true, $ne: null } } },
+        { $match: { ...teamFilter, assignedTo: { $exists: true, $ne: null }, ...COUNTED_LEAD } },
         { $lookup: { from: "courses", localField: "course", foreignField: "_id", as: "courseInfo" } },
         {
           $addFields: {
@@ -1322,6 +1324,8 @@ export class ReportService {
     const match = {
       ...this.buildDateFilter(dateFrom, dateTo),
       status,
+      // Closings: only those that count in sales (2026-12-25)
+      ...(status === "closed" ? COUNTED_LEAD : {}),
     };
 
     const groupId =

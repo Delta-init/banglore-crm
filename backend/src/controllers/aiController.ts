@@ -8,6 +8,8 @@ import { sendError, sendSuccess } from "../utils/response.js";
 import { env } from "../config/env.js";
 import type { AiContextType } from "../models/AiMemory.js";
 import mongoose from "mongoose";
+// A close not counted in sales (2026-12-25) is in none of the assistant's closing figures either.
+import { COUNTED_LEAD, COUNTED_STATUS, IS_COUNTED_CLOSE } from "../utils/countedPayments.js";
 
 const MAX_MEMORY_MESSAGES = 40;
 
@@ -98,7 +100,7 @@ async function buildTeamPrompt(teamId: string): Promise<string> {
   // Get team lead stats
   const statusCounts = await Lead.aggregate([
     { $match: { team: new mongoose.Types.ObjectId(teamId) } },
-    { $group: { _id: "$status", count: { $sum: 1 } } },
+    { $group: { _id: COUNTED_STATUS, count: { $sum: 1 } } },
   ]);
   const stats: Record<string, number> = {};
   for (const s of statusCounts) stats[s._id as string] = s.count as number;
@@ -107,7 +109,7 @@ async function buildTeamPrompt(teamId: string): Promise<string> {
   // Per-member stats
   const memberStats = await Lead.aggregate([
     { $match: { team: new mongoose.Types.ObjectId(teamId), assignedTo: { $ne: null } } },
-    { $group: { _id: "$assignedTo", total: { $sum: 1 }, closed: { $sum: { $cond: [{ $eq: ["$status", "closed"] }, 1, 0] } }, booking: { $sum: { $cond: [{ $eq: ["$status", "booking"] }, 1, 0] } } } },
+    { $group: { _id: "$assignedTo", total: { $sum: 1 }, closed: { $sum: { $cond: [IS_COUNTED_CLOSE, 1, 0] } }, booking: { $sum: { $cond: [{ $eq: ["$status", "booking"] }, 1, 0] } } } },
     { $sort: { total: -1 } },
   ]);
 
@@ -152,11 +154,11 @@ async function buildReportPrompt(): Promise<string> {
   // Aggregate overall stats for report context
   const [statusCounts, recentActivity] = await Promise.all([
     Lead.aggregate([
-      { $group: { _id: "$status", count: { $sum: 1 } } },
+      { $group: { _id: COUNTED_STATUS, count: { $sum: 1 } } },
     ]),
     Lead.aggregate([
       { $match: { createdAt: { $gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) } } },
-      { $group: { _id: "$status", count: { $sum: 1 } } },
+      { $group: { _id: COUNTED_STATUS, count: { $sum: 1 } } },
     ]),
   ]);
 
@@ -170,7 +172,7 @@ async function buildReportPrompt(): Promise<string> {
 
   // Top performers
   const topUsers = await Lead.aggregate([
-    { $match: { assignedTo: { $ne: null }, status: { $in: ["closed", "booking", "partialbooking"] } } },
+    { $match: { assignedTo: { $ne: null }, status: { $in: ["closed", "booking", "partialbooking"] }, ...COUNTED_LEAD } },
     { $group: { _id: "$assignedTo", count: { $sum: 1 } } },
     { $sort: { count: -1 } },
     { $limit: 5 },
@@ -180,7 +182,7 @@ async function buildReportPrompt(): Promise<string> {
   ]);
 
   const topTeams = await Lead.aggregate([
-    { $match: { team: { $ne: null }, status: { $in: ["closed", "booking", "partialbooking"] } } },
+    { $match: { team: { $ne: null }, status: { $in: ["closed", "booking", "partialbooking"] }, ...COUNTED_LEAD } },
     { $group: { _id: "$team", count: { $sum: 1 } } },
     { $sort: { count: -1 } },
     { $limit: 5 },

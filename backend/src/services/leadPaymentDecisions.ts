@@ -2,6 +2,7 @@ import { Lead } from "../models/Lead.js";
 import { Student } from "../models/Student.js";
 import { syncFinanceOnlyPayments } from "./financeOnlyPayments.js";
 import { oldBooksTick } from "./oldBooks.js";
+import { syncFinanceRefunds } from "./financeRefunds.js";
 import { fetchEnrolmentStatuses, type BalanceFields, type EnrolmentStatus, type FinanceBalancePayment } from "./financeClient.js";
 
 /*
@@ -126,6 +127,13 @@ async function tick() {
     await oldBooksTick();
   } catch (err) {
     console.error("[leadPayments] tick error:", err);
+  }
+  // Refunds (2026-12-25): a close finance cancelled is not counted in sales; undone there, counted again. Its own
+  // try, so a failure here never stops the payments above, nor theirs this.
+  try {
+    await syncFinanceRefunds();
+  } catch (err) {
+    console.error("[financeRefunds] sync failed — nothing more changed this pass:", err);
   } finally {
     running = false;
   }

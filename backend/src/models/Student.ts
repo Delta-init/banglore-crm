@@ -1,6 +1,7 @@
 import mongoose, { Schema } from "mongoose";
 import { ENROLMENT_LANGUAGES, ENROLMENT_PAYMENT_METHODS } from "../types/index.js";
 import type { IStudent } from "../types/index.js";
+import { notCountedSchema } from "./notCountedSchema.js";
 
 const studentSchema = new Schema<IStudent>(
   {
@@ -45,6 +46,8 @@ const studentSchema = new Schema<IStudent>(
 
     // Enrollment & fee
     enrollmentDate: { type: Date, default: Date.now },
+    /** The close is left out of every sales figure (2026-12-25) — a copy of its lead's notCountedInSales. */
+    notCountedInSales: { type: notCountedSchema(), default: undefined },
     feeStatus: {
       type: String,
       enum: ["paid", "partial", "pending"],

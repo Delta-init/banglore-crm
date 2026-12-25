@@ -7,7 +7,7 @@ import { buildPagination } from "../utils/response.js";
 import type { TeamFilters, ITeam, IUser } from "../types/index.js";
 import { emitToUser } from "../socket.js";
 import { notifyLeadAssignment, notifyBulkLeadAssignment } from "./pushService.js";
-import { COUNTED_TOTAL } from "../utils/countedPayments.js";
+import { COUNTED_LEAD, COUNTED_TOTAL, IS_COUNTED_CLOSE } from "../utils/countedPayments.js";
 
 // ─── Populated query helper ───────────────────────────────────────────────────
 
@@ -240,8 +240,9 @@ export class TeamService {
       "rnr", "callback", "whatsapp", "student",
     ] as const;
 
+    // A close not counted in sales (2026-12-25) is in no "closed" column.
     const statusSumFields = ALL_STATUSES.reduce<Record<string, unknown>>((acc, s) => {
-      acc[s] = { $sum: { $cond: [{ $eq: ["$status", s] }, 1, 0] } };
+      acc[s] = { $sum: { $cond: [s === "closed" ? IS_COUNTED_CLOSE : { $eq: ["$status", s] }, 1, 0] } };
       return acc;
     }, {});
 
@@ -442,8 +443,9 @@ export class TeamService {
       "not_connected", "mia", "repeated", "callback", "cnc",
       "language_barrier", // 2026-12-14: closed out like lost / mia / cnc
     ] as const;
+    // A close not counted in sales (2026-12-25) is in no "closed" column.
     const statusSums = STATUS_KEYS.reduce<Record<string, unknown>>((acc, s) => {
-      acc[s] = { $sum: { $cond: [{ $eq: ["$status", s] }, 1, 0] } };
+      acc[s] = { $sum: { $cond: [s === "closed" ? IS_COUNTED_CLOSE : { $eq: ["$status", s] }, 1, 0] } };
       return acc;
     }, {});
 
@@ -794,7 +796,7 @@ export class TeamService {
         Lead.countDocuments({ ...base, status: "new" }),
         Lead.countDocuments({ ...base, status: "assigned" }),
         Lead.countDocuments({ ...base, status: "followup" }),
-        Lead.countDocuments({ ...base, status: "closed" }),
+        Lead.countDocuments({ ...base, status: "closed", ...COUNTED_LEAD }), // counted closes only (2026-12-25)
         Lead.countDocuments({ ...base, status: "rejected" }),
         Lead.countDocuments({ ...base, assignedTo: null }),
         Lead.countDocuments({ ...base, status: "cnc" }),
@@ -823,7 +825,7 @@ export class TeamService {
               total:          { $sum: 1 },
               assigned:       { $sum: { $cond: [{ $eq: ["$status", "assigned"] },       1, 0] } },
               followup:       { $sum: { $cond: [{ $eq: ["$status", "followup"] },       1, 0] } },
-              closed:         { $sum: { $cond: [{ $eq: ["$status", "closed"] },         1, 0] } },
+              closed:         { $sum: { $cond: [IS_COUNTED_CLOSE,         1, 0] } }, // counted closes only (2026-12-25)
               rejected:       { $sum: { $cond: [{ $eq: ["$status", "rejected"] },       1, 0] } },
               cnc:            { $sum: { $cond: [{ $eq: ["$status", "cnc"] },            1, 0] } },
               booking:        { $sum: { $cond: [{ $eq: ["$status", "booking"] },        1, 0] } },
@@ -1231,7 +1233,7 @@ export class TeamService {
           total:          { $sum: 1 },
           assigned:       { $sum: { $cond: [{ $eq: ["$status", "assigned"] },       1, 0] } },
           followup:       { $sum: { $cond: [{ $eq: ["$status", "followup"] },       1, 0] } },
-          closed:         { $sum: { $cond: [{ $eq: ["$status", "closed"] },         1, 0] } },
+          closed:         { $sum: { $cond: [IS_COUNTED_CLOSE,         1, 0] } }, // counted closes only (2026-12-25)
           rejected:       { $sum: { $cond: [{ $eq: ["$status", "rejected"] },       1, 0] } },
           cnc:            { $sum: { $cond: [{ $eq: ["$status", "cnc"] },            1, 0] } },
           booking:        { $sum: { $cond: [{ $eq: ["$status", "booking"] },        1, 0] } },

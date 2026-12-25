@@ -4,6 +4,7 @@ import { Team } from "../models/Team.js";
 import { buildPagination } from "../utils/response.js";
 import { emitTeamUpdate, emitToUser } from "../socket.js";
 import { sendPushToUsers, notifyLeadAssignment } from "./pushService.js";
+import { COUNTED_LEAD } from "../utils/countedPayments.js";
 import type {
   LeadFilters,
   LeadStatus,
@@ -929,7 +930,8 @@ export class LeadService {
 
     const [total, ...statusCounts] = await Promise.all([
       Lead.countDocuments(base),
-      ...statuses.map((s) => Lead.countDocuments({ ...base, status: s })),
+      // "closed": only the closes that count in sales (2026-12-25)
+      ...statuses.map((s) => Lead.countDocuments({ ...base, status: s, ...(s === "closed" ? COUNTED_LEAD : {}) })),
     ]);
 
     return {

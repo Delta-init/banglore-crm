@@ -3,7 +3,7 @@ import type { AuthenticatedRequest } from "../types/index.js";
 import { ReportService } from "../services/reportService.js";
 import { sendSuccess, sendError } from "../utils/response.js";
 import { Lead } from "../models/Lead.js";
-import { COUNTED_PAYMENT } from "../utils/countedPayments.js";
+import { COUNTED_LEAD, COUNTED_PAYMENT, COUNTED_STATUS } from "../utils/countedPayments.js";
 import { CallLog } from "../models/CallLog.js";
 
 const svc = new ReportService();
@@ -320,6 +320,8 @@ export const getLeaderboard = async (
             status:     { $in: ["booking", "partialbooking", "closed"] },
             assignedTo: { $exists: true, $ne: null },
             closedAt:   { $gte: monthStart, $lt: monthEnd },
+            // A close marked not counted in sales (2026-12-25) is no closing.
+            ...COUNTED_LEAD,
           },
         },
         { $group: { _id: "$assignedTo", closings: { $sum: 1 } } },
@@ -368,7 +370,8 @@ export const getLeaderboard = async (
       // All-time lead status counts per assigned user
       Lead.aggregate([
         { $match: { assignedTo: { $exists: true, $ne: null } } },
-        { $group: { _id: { user: "$assignedTo", status: "$status" }, count: { $sum: 1 } } },
+        // A close not counted in sales (2026-12-25): "closed_not_counted", in no closed count.
+        { $group: { _id: { user: "$assignedTo", status: COUNTED_STATUS }, count: { $sum: 1 } } },
       ]),
 
       // Call count + seconds per assigned user for TODAY (IST midnight → now)

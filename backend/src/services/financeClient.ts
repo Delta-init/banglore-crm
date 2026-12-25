@@ -508,3 +508,54 @@ export async function sendEnrolmentTeams(items: { externalId: string; team: stri
     clearTimeout(timer);
   }
 }
+
+/** An invoice finance has cancelled (a refund) — finance's GET /integrations/enrolments/cancellations, 2026-12-25. */
+export interface CancelledEnrolment {
+  invoiceId: string;
+  invoiceNumber: string;
+  /** This CRM's Student _id, as the close was sent. */
+  externalId: string;
+  /** Which sales CRM sold it: "delta" | "remote" | "draw" | "banglore" (this one), or null; finance calls an untagged (older) invoice "delta". */
+  crm: string | null;
+  cancelledOn: string;
+  reason: string;
+  byName: string;
+  closed: boolean;
+  refundableMinor: number;
+  refundedMinor: number;
+  currency: string;
+}
+
+/**
+ * Every invoice currently cancelled in this finance organization (2026-12-25): a cancellation undone is simply gone
+ * from the list. Signed, with the organization header, as the enrolment status fetch is. Throws when finance can't be
+ * asked or answers anything but a list — the caller then changes nothing.
+ */
+export async function fetchCancelledEnrolments(orgId: string): Promise<CancelledEnrolment[]> {
+  if (!financeConfigured() || !orgId) throw new Error("The finance connection is not set up");
+  const path = "/api/v1/integrations/enrolments/cancellations";
+  const timestamp = String(Date.now());
+  const nonce = crypto.randomBytes(16).toString("hex");
+  const signature = signRequest(env.FINANCE_INTEGRATION_SECRET, "GET", path, timestamp, nonce, "");
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    const res = await fetch(`${baseUrl()}${path}`, {
+      headers: {
+        "x-delta-client": env.FINANCE_CLIENT_ID,
+        "x-delta-timestamp": timestamp,
+        "x-delta-nonce": nonce,
+        "x-delta-signature": signature,
+        "x-delta-org": orgId,
+      },
+      signal: controller.signal,
+    });
+    if (!res.ok) throw new Error(`Finance returned ${res.status}`);
+    // `{ data: { items } }`. The close went with source "crm", finance's default here: no ?source= needed.
+    const body = (await res.json()) as { data?: { items?: CancelledEnrolment[] } };
+    if (!Array.isArray(body.data?.items)) throw new Error("Finance answered without a list of cancellations");
+    return body.data.items;
+  } finally {
+    clearTimeout(timer);
+  }
+}
