@@ -287,7 +287,7 @@ export default function MentorsPage() {
    */
   const [booking, setBooking] = useState<{ mentor: Mentor; day: Date } | null>(null);
   const [form, setForm] = useState({
-    title: "", kind: "staff", time: "10:00", durationMins: "30",
+    title: "", kind: "client", time: "10:00", durationMins: "30",
     meetingUrl: "", notes: "",
   });
   /* Who is coming, as rows. A staff meeting is rarely two people, and everybody
@@ -349,7 +349,7 @@ export default function MentorsPage() {
   const openBooking = (mentor: Mentor, day: Date, time = "10:00", durationMins = 30) => {
     setBooking({ mentor, day });
     setForm({
-      title: "", kind: "staff", time, durationMins: String(durationMins),
+      title: "", kind: "client", time, durationMins: String(durationMins),
       meetingUrl: "", notes: "",
     });
     setGuests([{ name: "", email: "" }]);
